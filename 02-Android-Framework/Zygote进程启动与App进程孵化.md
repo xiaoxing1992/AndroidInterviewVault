@@ -105,10 +105,11 @@ AMS/ATMS 发现目标进程不存在
 
 **fork 后父子进程分工：**
 
-| 进程 | fork 返回值 | 后续动作 |
-|------|-------------|----------|
-| Zygote 父进程 | 子进程 pid | 继续留在 `runSelectLoop()`，等待下一个创建请求 |
-| App 子进程 | 0 | 关闭无关 socket，设置进程名/uid/gid/capabilities，进入 `ActivityThread.main()` |
+| 进程         | fork 返回值 | 后续动作                                                              |
+| ---------- | -------- | ----------------------------------------------------------------- |
+| Zygote 父进程 | 子进程 pid  | 继续留在 `runSelectLoop()`，等待下一个创建请求                                  |
+| App 子进程    | 0        | 关闭无关 socket，设置进程名/uid/gid/capabilities，进入 `ActivityThread.main()` |
+|            |          |                                                                   |
 
 **为什么 Zygote 通信用 socket，而不是 Binder？**
 

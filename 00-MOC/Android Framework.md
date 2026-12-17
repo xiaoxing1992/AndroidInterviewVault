@@ -17,6 +17,9 @@
 | S | high | [[Binder通信原理]] |
 | S | medium | [[WMS窗口管理与Surface体系]] |
 | A | medium | [[PMS包管理与安装流程]] |
+| S | high | [[PMS启动流程]] |
+| S | high | [[PMS权限管理机制]] |
+| S | medium | [[PMS包解析与Intent匹配]] |
 | A | medium | [[ContentProvider启动时序]] |
 | A | high | [[Context体系与ContextWrapper]] |
 | A | high | [[Application原理与实践]] |
@@ -29,6 +32,7 @@
 | S | medium | [[HWComposer详解]] |
 | S | high | [[Android Framework中的IPC方式]] |
 | A | high | [[跨进程传递大图片]] |
+| A | high | [[Intent传大数据与TransactionTooLargeException]] |
 | A | high | [[Service启动方式与原理]] |
 | A | high | [[静态广播与动态广播详解]] |
 | S | high | [[App冷启动全链路]] |

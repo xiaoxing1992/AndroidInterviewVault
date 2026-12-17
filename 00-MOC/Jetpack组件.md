@@ -7,6 +7,7 @@
 | 难度 | 频率 | 题目 |
 |------|------|------|
 | S | high | [[ViewModel存活原理]] |
+| S | high | [[LiveData丢消息与数据倒灌]] |
 | A | high | [[LiveData vs Flow选型]] |
 | A | medium | [[Navigation组件原理与深链接]] |
 | A | medium | [[WorkManager约束调度原理]] |

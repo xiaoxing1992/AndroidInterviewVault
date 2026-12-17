@@ -12,9 +12,22 @@ frequency: high
 
 ## 核心答案
 
-Handler 将 Message 投递到 MessageQueue，Looper.loop() 无限循环从 MessageQueue 取消息并分发给对应 Handler 处理。MessageQueue 底层使用 Linux epoll 机制，无消息时线程阻塞在 nativePollOnce()（不消耗 CPU），有消息或超时时被唤醒。IdleHandler 在消息队列空闲时执行，适合做延迟初始化。
+Handler 将 Message 投递到 MessageQueue，Looper.loop() 无限循环从 MessageQueue 取消息并分发给对应 Handler 处理。MessageQueue 底层使用 Linux epoll 机制，无消息时线程阻塞在 nativePollOnce()（不消耗 CPU），有消息或超时时被唤醒。IdleHandler 只在 `next()` 判定「队列空或队首消息在未来、即将阻塞」时顺带执行一次，可能长时间不触发，适合可丢弃的延迟初始化。
 
 ## 深入解析
+
+### 知识图（图片版）：IdleHandler 触发机制
+
+> 下面 2 张图专讲实战层的 IdleHandler。图片在 `02-Android-Framework/_images/`，
+> PNG 为 2 倍分辨率（可直接看），同名 SVG 是矢量源文件（可无损缩放 / 修改文字）。
+
+**图 1 · 唯一的触发窗口：`MessageQueue.next()` 的真实顺序与 5 条跳过路径**
+
+![IdleHandler 触发窗口](_images/idlehandler-01-next-window.png)
+
+**图 2 · 四类「调不到」的原因与必达兜底写法**
+
+![IdleHandler 为什么调不到](_images/idlehandler-02-why-not-called.png)
 
 ### 原理层
 
@@ -27,7 +40,7 @@ Handler.sendMessage()
 Looper.loop() {
   for (;;) {
     Message msg = queue.next()     // 可能阻塞
-      → nativePollOnce(timeout)    // epoll_wait 阻塞
+      → nativePollOnc e(timeout)    // epoll_wait 阻塞
     msg.target.dispatchMessage(msg) // 分发给 Handler
     msg.recycleUnchecked()         // 回收到对象池
   }
@@ -97,7 +110,7 @@ int Looper::pollInner(int timeoutMillis) {
         if (fd == mWakeEventFd) {
             // 是 wake eventfd 被写入了 → nativeWake() 唤醒的
             if (epollEvents & EPOLLIN) {
-                awoken();  // read(mWakeEventFd, ...) 清除事件
+                 ();  // read(mWakeEventFd, ...) 清除事件
             }
         } else {
             // 其他 fd 事件（如 InputChannel）
@@ -415,29 +428,38 @@ public static Message obtain() {
 IdleHandler = "主线程空闲时执行的回调"。MessageQueue 中没有消息要处理时，或下一条消息还没到执行时间时，调用 queueIdle() 方法。
 
 ```java
-// MessageQueue.next() 中的执行位置
+// MessageQueue.next() 节选（android-35，完整顺序见下方「进阶」小节）
 Message next() {
+    int pendingIdleHandlerCount = -1;   // ★ next() 的局部变量：一次调用只置一次
     for (;;) {
         nativePollOnce(mPtr, nextPollTimeoutMillis);
         synchronized (this) {
-            // ... 取消息逻辑 ...
+            // ... 取消息逻辑：有到期消息就 return msg，根本走不到下面 ...
+            if (mQuitting) { dispose(); return null; }   // ★ quit 判断在 IdleHandler 之前
 
-            // ★ IdleHandler 在这里执行
-            // 条件：没有消息 或 消息还没到执行时间
+            // ★ 唯一入口：队列空，或队首消息在未来
             if (pendingIdleHandlerCount < 0
                     && (mMessages == null || now < mMessages.when)) {
                 pendingIdleHandlerCount = mIdleHandlers.size();
             }
-
-            for (IdleHandler idler : mPendingIdleHandlers) {
-                boolean keep = idler.queueIdle();
-                // ★ 返回值：
-                //   true  → 保留，下次空闲时继续执行
-                //   false → 执行一次后移除
-            }
+            if (pendingIdleHandlerCount <= 0) { mBlocked = true; continue; }
+            mPendingIdleHandlers = mIdleHandlers.toArray(mPendingIdleHandlers); // 快照
         }
+        // ★ 执行循环在 synchronized 块「之外」：queueIdle() 里可以 post 消息
+        for (int i = 0; i < pendingIdleHandlerCount; i++) {
+            final IdleHandler idler = mPendingIdleHandlers[i];
+            mPendingIdleHandlers[i] = null;             // 释放引用
+            boolean keep = false;
+            try { keep = idler.queueIdle(); }
+            catch (Throwable t) { Log.wtf(TAG, "IdleHandler threw exception", t); }
+            if (!keep) { synchronized (this) { mIdleHandlers.remove(idler); } }
+        }
+        pendingIdleHandlerCount = 0;    // ★ 本轮不再执行
+        nextPollTimeoutMillis = 0;
     }
 }
+
+// 返回值：true → 保留，下次「判定为空闲」时再执行；false → 执行一次后自动移除
 ```
 
 **使用方式：**
@@ -472,9 +494,11 @@ class MyApp : Application() {
     }
 }
 
-// 场景 2：统计首帧渲染完成
+// 场景 2：首帧之后的「低优先级」上报
+// ⚠️ IdleHandler ≠ 首帧已完成：只要队列出现空窗就会触发，可能早于首帧绘制。
+// 要精确统计首帧请用 View.post {} / OnPreDraw / Activity.reportFullyDrawn()
 Looper.myQueue().addIdleHandler {
-    reportFirstFrameRendered()  // 首帧已渲染，用户已看到页面
+    reportLowPriorityMetric()
     false
 }
 
@@ -489,7 +513,7 @@ Looper.myQueue().addIdleHandler {
     if (shouldDoSomething()) {
         doSomething()
     }
-    true  // 保留，每次空闲都检查
+    true  // 保留在列表里；但不是定时调用，没有空闲窗口就不执行
 }
 ```
 
@@ -497,32 +521,130 @@ Looper.myQueue().addIdleHandler {
 
 | 维度 | IdleHandler | postDelayed |
 |------|-------------|-------------|
-| 触发时机 | 主线程空闲时 | 指定延迟后 |
-| 时间精确 | 不精确（取决于空闲时间） | 不精确（受前面消息影响） |
-| 优先级 | 最低（没有消息才执行） | 按 when 排序 |
-| 适合场景 | 延迟初始化、低优先级任务 | 定时任务、延迟执行 |
+| 触发时机 | 队列空 / 队首消息在未来，且 Looper 即将阻塞 | 指定延迟后 |
+| 一定执行吗 | ❌ 不一定，主线程持续有消息就永远不触发 | ✅ 到时间一定入队分发 |
+| 时间精确 | 不精确（取决于是否出现空闲窗口） | 不精确（受前面消息影响） |
+| 优先级 | 最低（判定为空闲才执行） | 按 when 排序 |
+| 适合场景 | 可丢弃的延迟初始化、低优先级任务 | 定时任务、必达逻辑 |
 | 会阻塞 UI 吗 | 会（主线程执行，但不抢占消息） | 会（主线程执行） |
 
 ```
-执行位置：在 next() 中，nativePollOnce 返回后、取出消息前
-  → 两个消息的间隙
-  → 不会抢占正在处理的消息
-  → 多个 IdleHandler 按添加顺序依次执行
+执行位置：nativePollOnce 返回后 → 判定「没有到期消息、即将阻塞」→ 才执行
+  → 有到期消息时 next() 直接 return msg，整段被跳过
+  → 多个 IdleHandler 按 mIdleHandlers 的添加顺序依次执行
+  → 执行循环在 synchronized 块外，queueIdle() 里可以 post 消息
+  → 一次 next() 只跑一轮，跑完 pendingIdleHandlerCount = 0
 ```
+
+---
+
+**进阶：IdleHandler 为什么「有时候调不到」**
+
+> 线上最坑的一类问题：延迟初始化没执行、低优先级上报没数据、`GcIdler` 没跑。
+> 根因不是「主线程太忙」一句话能概括，而是 `next()` 把 IdleHandler 放在了一个**极窄的窗口**里。
+> 依据：本机 `sources/android-35/android/os/MessageQueue.java` 与 `Looper.java`。
+
+**① 先纠正语义：它是「即将阻塞」回调，不是「空闲」回调**
+
+官方 `IdleHandler` 类注释原文：
+
+> "Callback interface for discovering when a thread is going to **block waiting for more messages**."
+> "Called when the message queue has run out of messages and will now wait for more. ... This **may** be called if there are still messages pending in the queue, but they are all scheduled to be dispatched after the current time."
+
+注意那个 **may** —— 只有 Looper 打算进入阻塞、且这一轮 `next()` 还没跑过 IdleHandler 时，才「顺带」执行一次。所以「空闲就回调」这个理解本身就是错的。
+
+**② 触发条件只有一个（源码原样）**
+
+```java
+// 唯一入口，注释还特意写了 "(possibly a barrier)"
+// Idle handles only run if the queue is empty or if the first message
+// in the queue (possibly a barrier) is due to be handled in the future.
+if (pendingIdleHandlerCount < 0
+        && (mMessages == null || now < mMessages.when)) {
+    pendingIdleHandlerCount = mIdleHandlers.size();
+}
+if (pendingIdleHandlerCount <= 0) { mBlocked = true; continue; }  // 不满足就回去继续等
+```
+
+两个容易看漏的细节：
+
+- 判断用的是 **`mMessages`（队首）**，不是前面遍历同步屏障后得到的 `msg`；
+- `pendingIdleHandlerCount` 是 **`next()` 的局部变量**，`-1` 只在第一次迭代有效，执行完置 `0` 后本轮不再回头。要重新计数，必须等 `next()` 真正 `return` 一条消息、Looper 处理完再进 `next()`。
+
+**③ 四类原因（按排查顺序）**
+
+| 类别 | 具体原因 | 源码位置 |
+|---|---|---|
+| **A 判定为「不空闲」** | 队首消息已到期 → `return msg`，整段跳过；动画 / VSYNC / 轮询 post 让 `now >= msg.when` 恒成立 | `next()` 取消息分支 |
+| | 同步屏障在队首：`barrier.when = uptimeMillis()` 当时，已过期 → `now < mMessages.when` 为 false → 判定不空闲 → 阻塞在 `nativePollOnce(-1)` | `postSyncBarrier()` + 上面的判断 |
+| **B 加了但没被唤醒** | `addIdleHandler()` 只有 `synchronized { mIdleHandlers.add(handler); }`，**没有 `nativeWake()`**；对比 `enqueueMessage()` 有 `needWake → nativeWake` | `addIdleHandler()` |
+| | 如果此刻 Looper 已阻塞在 `nativePollOnce(ptr, -1)`，新加的不会被唤醒，要等下一次消息 / 输入事件 / Binder 回调 | `nativePollOnce` |
+| **C 跑一次就消失** | `queueIdle()` 返回 `false` → `mIdleHandlers.remove(idler)`（Framework 的 `Idler` / `GcIdler` / `PurgeIdler` 全返回 false） | 执行循环 |
+| | `queueIdle()` 抛异常 → `catch (Throwable) { Log.wtf(...) }` 吞掉，`keep` 保持 `false` → **静默移除** | 执行循环 |
+| | `mPendingIdleHandlers = mIdleHandlers.toArray(...)` 是快照，执行期间新 add 的要等下一轮 | 快照 |
+| **D 队列 / 生命周期** | `if (mQuitting) { dispose(); return null; }` 排在 IdleHandler **之前**；quit 后 `mPtr == 0` 直接 return null | `next()` / `quit()` |
+| | `Looper.myQueue()` = `myLooper().mQueue`，无 Looper 线程直接 **NPE**；或加到了子线程队列 / 已被 `removeIdleHandler()` | `Looper.myQueue()` |
+
+> **最隐蔽的是 A 里的同步屏障**：屏障没移除时队列看起来「没有要处理的消息」，但因为队首那条 barrier 的 `when` 已过期，判定为不空闲，线程直接进无限阻塞 —— IdleHandler **永远不会执行**，直到屏障被移除或有异步消息唤醒。
+>
+> **第二隐蔽的是 B**：`addIdleHandler()` 不 wake。所以「代码明明执行了、列表里也有，就是不回调」通常发生在主线程已经彻底静默的时候。
+
+**④ 怎么保证必达**
+
+```kotlin
+// ❌ 关键逻辑只押在 IdleHandler 上：可能永远不执行，且只跑一次
+Looper.myQueue().addIdleHandler {
+    Analytics.init(this)
+    false
+}
+
+// ✅ ① 先唤醒：post 一条空消息会走 enqueueMessage → nativeWake
+//    处理完这条后 next() 重新进入，队列空即判定空闲 → IdleHandler 执行
+Looper.myQueue().addIdleHandler {
+    Analytics.init(this)
+    false
+}
+Handler(Looper.getMainLooper()).post {}
+
+// ✅ ② 关键逻辑加超时兜底（推荐，不依赖空闲窗口）
+mainHandler.postDelayed({ if (!inited) Analytics.init(this) }, 2_000)
+
+// ✅ ③ queueIdle() 内部自己 try/catch，别让框架 Log.wtf 吞掉后把 idler 移除
+Looper.myQueue().addIdleHandler {
+    try { doSomething() } catch (t: Throwable) { Log.e("idle", "failed", t) }
+    false
+}
+```
+
+| 需求 | 别用 IdleHandler，改用 |
+|---|---|
+| 「一定要执行」 | `Handler.post()` / `postDelayed()` |
+| 「首帧之后」 | `View.post {}` / `OnPreDraw` / `Activity.reportFullyDrawn()` |
+| 「每帧时机」 | `Choreographer.postFrameCallback()` |
+| 可丢弃的优化（预加载、GC、统计） | 才适合 IdleHandler |
+
+排查时打开 `Looper.getMainLooper().setMessageLogging(...)`，看有没有 `<<<<< Finished to` 之后到 `>>>>> Dispatching` 之间的空窗；再在 `queueIdle()` 首尾打 Log，并过滤 logcat 的 `IdleHandler threw exception`。
 
 **面试高频追问：**
 - Q: 子线程能创建 Handler 吗？A: 可以，但必须先 `Looper.prepare()` + `Looper.loop()`
 - Q: Handler 内存泄漏原因？A: 非静态内部类持有 Activity 引用，Message 持有 Handler 引用，MessageQueue 持有 Message
 - Q: postDelayed 精确吗？A: 不精确，受前面消息处理耗时影响
-- Q: IdleHandler 什么时候触发？A: MessageQueue 为空或最近消息还没到执行时间时
-- Q: queueIdle 返回 true/false 什么意思？A: true 保留下次继续执行，false 执行一次后移除
+- Q: IdleHandler 什么时候触发？A: `next()` 判定「队列空 或 队首消息在未来」、且本轮没跑过时；有到期消息直接 `return msg`，整段跳过
+- Q: queueIdle 返回 true/false 什么意思？A: true 保留在列表（不是定时调用），false 执行一次后自动移除
 - Q: IdleHandler 和 postDelayed 区别？A: IdleHandler 空闲才执行（最低优先级），postDelayed 到时间就执行
+- Q: 为什么 addIdleHandler 后没回调？A: 四类排查：主线程没有空闲窗口 / `addIdleHandler()` 不 wake，Looper 已阻塞在 -1 / 已被移除 / 队列 quit 或加错队列
+- Q: 同步屏障期间会执行吗？A: **不会**，判定看队首 `mMessages.when`（barrier 已过期），会进无限阻塞
+- Q: queueIdle 抛异常会怎样？A: 被 `catch(Throwable){ Log.wtf }` 吞掉，`keep` 保持 false → 该 idler 被静默移除
+- Q: 执行循环在 synchronized 里吗？A: **不在**，`toArray()` 快照在锁内取，循环在锁外跑，所以 queueIdle 里可以 post 消息
+- Q: IdleHandler 能统计首帧吗？A: 不能保证，空窗可能早于首帧；用 `View.post {}` / `reportFullyDrawn()`
 
 **ThreadLocal 存储 Looper：**
 ```java
 static final ThreadLocal<Looper> sThreadLocal = new ThreadLocal<>();
 // 每个线程最多一个 Looper，通过 ThreadLocal 隔离
 ```
+
+> 完整原理（数据结构、弱引用 key、内存泄漏、remove 时机）见 [[ThreadLocal原理与内存泄漏]]。
 
 ### 延伸问题
 

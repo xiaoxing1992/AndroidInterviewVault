@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="940" viewBox="0 0 1200 940">
+<title>为什么弱引用还是会泄漏</title>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="55%" stop-color="#F8FAFC"/><stop offset="100%" stop-color="#EEF2F9"/></linearGradient>
+<linearGradient id="accent" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#7C3AED"/><stop offset="55%" stop-color="#4F46E5"/><stop offset="100%" stop-color="#0EA5E9"/></linearGradient>
+<filter id="sh" x="-20%" y="-25%" width="140%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="7" flood-color="#0F172A" flood-opacity="0.09"/></filter>
+<filter id="sh2" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.18"/></filter>
+<pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.1" fill="#CBD5E1" opacity="0.42"/></pattern>
+</defs>
+<rect width="1200" height="940" fill="url(#bg)"/>
+<rect width="1200" height="940" fill="url(#dots)"/>
+<rect x="0" y="0" width="1200" height="5" fill="url(#accent)"/>
+<text x="1144" y="98" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="56" font-weight="700" fill="#DCE5F1" text-anchor="end">04</text>
+<rect x="56" y="30" width="296" height="26" rx="13" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1"/>
+<text x="68" y="48" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#4338CA" text-anchor="start">MEMORY LEAK · 泄漏与修复</text>
+<rect x="56" y="76" width="5" height="34" rx="2" fill="url(#accent)" stroke="url(#accent)" stroke-width="0"/>
+<text x="74" y="100" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="29" font-weight="600" fill="#0F172A" text-anchor="start">为什么弱引用还是会泄漏</text>
+<text x="76" y="126" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="400" fill="#64748B" text-anchor="start">长生命周期线程 + 没有 remove → value 的强引用链一直挂在 GC Roots 上</text>
+<path d="M56 146 L1144 146" fill="none" stroke="#DCE5F1" stroke-width="1"/>
+<text x="56" y="176" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="600" fill="#0F172A" text-anchor="start">泄漏引用链</text>
+<rect x="56" y="196" width="200" height="116" rx="12" fill="#F1F5F9" stroke="#475569" stroke-width="1" filter="url(#sh)"/>
+<rect x="56" y="212" width="4" height="84" rx="2" fill="#475569" stroke="#475569" stroke-width="0"/>
+<text x="156" y="228" font-family="Menlo, Monaco, monospace" font-size="12.5" font-weight="700" fill="#0F172A" text-anchor="middle">Thread</text>
+<text x="156" y="252" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" font-weight="400" fill="#64748B" text-anchor="middle">线程池核心线程 / 主线程 Looper</text>
+<rect x="108" y="270" width="96" height="24" rx="12" fill="#FFFFFF" stroke="#475569" stroke-width="1"/>
+<text x="156.0" y="286" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="600" fill="#475569" text-anchor="middle">长期存活</text>
+<path d="M260 254 L271.1 254.0" fill="none" stroke="#94A3B8" stroke-width="1.8"/><polygon points="276.0,254.0 269.7,257.0 269.7,251.0" fill="#94A3B8"/>
+<rect x="280" y="196" width="200" height="116" rx="12" fill="#EFF6FF" stroke="#2563EB" stroke-width="1" filter="url(#sh)"/>
+<rect x="280" y="212" width="4" height="84" rx="2" fill="#2563EB" stroke="#2563EB" stroke-width="0"/>
+<text x="380" y="228" font-family="Menlo, Monaco, monospace" font-size="12.5" font-weight="700" fill="#0F172A" text-anchor="middle">threadLocals</text>
+<text x="380" y="252" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" font-weight="400" fill="#64748B" text-anchor="middle">ThreadLocalMap（强引用）</text>
+<rect x="332" y="270" width="96" height="24" rx="12" fill="#FFFFFF" stroke="#2563EB" stroke-width="1"/>
+<text x="380.0" y="286" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="600" fill="#2563EB" text-anchor="middle">强</text>
+<path d="M484 254 L495.1 254.0" fill="none" stroke="#94A3B8" stroke-width="1.8"/><polygon points="500.0,254.0 493.7,257.0 493.7,251.0" fill="#94A3B8"/>
+<rect x="504" y="196" width="200" height="116" rx="12" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1" filter="url(#sh)"/>
+<rect x="504" y="212" width="4" height="84" rx="2" fill="#7C3AED" stroke="#7C3AED" stroke-width="0"/>
+<text x="604" y="228" font-family="Menlo, Monaco, monospace" font-size="12.5" font-weight="700" fill="#0F172A" text-anchor="middle">table[i] : Entry</text>
+<text x="604" y="252" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" font-weight="400" fill="#64748B" text-anchor="middle">数组槽位（强引用）</text>
+<rect x="556" y="270" width="96" height="24" rx="12" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1"/>
+<text x="604.0" y="286" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="600" fill="#7C3AED" text-anchor="middle">强</text>
+<path d="M708 254 L719.1 254.0" fill="none" stroke="#E11D48" stroke-width="1.8"/><polygon points="724.0,254.0 717.7,257.0 717.7,251.0" fill="#E11D48"/>
+<rect x="728" y="196" width="200" height="116" rx="12" fill="#FFF1F2" stroke="#E11D48" stroke-width="1" filter="url(#sh)"/>
+<rect x="728" y="212" width="4" height="84" rx="2" fill="#E11D48" stroke="#E11D48" stroke-width="0"/>
+<text x="828" y="228" font-family="Menlo, Monaco, monospace" font-size="12.5" font-weight="700" fill="#0F172A" text-anchor="middle">key : WeakRef</text>
+<text x="828" y="252" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" font-weight="400" fill="#64748B" text-anchor="middle">GC 后变成 null</text>
+<rect x="780" y="270" width="96" height="24" rx="12" fill="#FFFFFF" stroke="#E11D48" stroke-width="1"/>
+<text x="828.0" y="286" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="600" fill="#E11D48" text-anchor="middle">弱 · 已断</text>
+<path d="M932 254 L943.1 254.0" fill="none" stroke="#E11D48" stroke-width="1.8"/><polygon points="948.0,254.0 941.7,257.0 941.7,251.0" fill="#E11D48"/>
+<rect x="952" y="196" width="200" height="116" rx="12" fill="#FFF1F2" stroke="#E11D48" stroke-width="1" filter="url(#sh)"/>
+<rect x="952" y="212" width="4" height="84" rx="2" fill="#E11D48" stroke="#E11D48" stroke-width="0"/>
+<text x="1052" y="228" font-family="Menlo, Monaco, monospace" font-size="12.5" font-weight="700" fill="#0F172A" text-anchor="middle">value : Object</text>
+<text x="1052" y="252" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" font-weight="400" fill="#64748B" text-anchor="middle">Activity / Bitmap / 大集合</text>
+<rect x="1004" y="270" width="96" height="24" rx="12" fill="#FFFFFF" stroke="#E11D48" stroke-width="1"/>
+<text x="1052.0" y="286" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="600" fill="#E11D48" text-anchor="middle">强 · 回收不掉</text>
+<rect x="56" y="330" width="1088" height="52" rx="10" fill="#FFF1F2" stroke="#E11D48" stroke-width="1" filter="url(#sh)"/>
+<rect x="56" y="346" width="4" height="20" rx="2" fill="#E11D48" stroke="#E11D48" stroke-width="0"/>
+<text x="76" y="362" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="500" fill="#9F1239" text-anchor="start">key 被清空后 Entry 仍在；只要线程不死且不再触发清理，value 就一直回收不了 —— 弱引用不是泄漏的原因。</text>
+<path d="M56 400 L1144 400" fill="none" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="56" y="434" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="600" fill="#0F172A" text-anchor="start">必须区分的两种「泄漏」</text>
+<rect x="56" y="454" width="524" height="148" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" filter="url(#sh)"/>
+<rect x="56" y="470" width="4" height="116" rx="2" fill="#E11D48" stroke="#E11D48" stroke-width="0"/>
+<circle cx="84" cy="482" r="12" fill="#E11D48" filter="url(#sh2)"/>
+<text x="84" y="487" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle"></text>
+<text x="106" y="487" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14.5" font-weight="700" fill="#9F1239" text-anchor="start">A  陈旧 Entry 泄漏</text>
+<circle cx="86" cy="514" r="3" fill="#E11D48"/>
+<text x="99" y="518" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#0F172A" text-anchor="start">key == null（TL 对象无强引用）</text>
+<circle cx="86" cy="542" r="3" fill="#E11D48"/>
+<text x="99" y="546" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#0F172A" text-anchor="start">靠 get/set/remove 触发惰性清理</text>
+<circle cx="86" cy="570" r="3" fill="#E11D48"/>
+<text x="99" y="574" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#0F172A" text-anchor="start">场景：局部变量 TL + 线程池</text>
+<rect x="620" y="454" width="524" height="148" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" filter="url(#sh)"/>
+<rect x="620" y="470" width="4" height="116" rx="2" fill="#D97706" stroke="#D97706" stroke-width="0"/>
+<circle cx="648" cy="482" r="12" fill="#D97706" filter="url(#sh2)"/>
+<text x="648" y="487" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle"></text>
+<text x="670" y="487" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14.5" font-weight="700" fill="#78350F" text-anchor="start">B  值常驻 / 逻辑泄漏</text>
+<circle cx="650" cy="514" r="3" fill="#D97706"/>
+<text x="663" y="518" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#0F172A" text-anchor="start">key 仍活着（常是 static final）</text>
+<circle cx="650" cy="542" r="3" fill="#D97706"/>
+<text x="663" y="546" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#0F172A" text-anchor="start">Entry 不 stale，自动清理帮不上忙</text>
+<circle cx="650" cy="570" r="3" fill="#D97706"/>
+<text x="663" y="574" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#0F172A" text-anchor="start">场景：把 Activity 塞进线程池 TL</text>
+<text x="56" y="640" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="600" fill="#0F172A" text-anchor="start">唯一正确的写法</text>
+<rect x="200" y="624" width="124" height="24" rx="12" fill="#F0FDFA" stroke="#0D9488" stroke-width="1"/>
+<text x="262.0" y="640" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#0D9488" text-anchor="middle">try / finally</text>
+<rect x="56" y="660" width="680" height="190" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" filter="url(#sh)"/>
+<rect x="56" y="676" width="4" height="158" rx="2" fill="#0D9488" stroke="#0D9488" stroke-width="0"/>
+<rect x="76" y="680" width="640" height="150" rx="10" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+<text x="92" y="704" font-family="Menlo, Monaco, monospace" font-size="12" font-weight="600" fill="#0D9488" text-anchor="start">// ✅ working：异常路径也会清理</text>
+<text x="92" y="724" font-family="Menlo, Monaco, monospace" font-size="12" font-weight="400" fill="#0F172A" text-anchor="start">TL.set(BigObject())</text>
+<text x="92" y="744" font-family="Menlo, Monaco, monospace" font-size="12" font-weight="400" fill="#0F172A" text-anchor="start">try { doWork() }</text>
+<text x="92" y="764" font-family="Menlo, Monaco, monospace" font-size="12" font-weight="600" fill="#E11D48" text-anchor="start">finally { TL.remove() }   // ★ 必须</text>
+<text x="92" y="784" font-family="Menlo, Monaco, monospace" font-size="12" font-weight="400" fill="#0F172A" text-anchor="start"></text>
+<text x="92" y="804" font-family="Menlo, Monaco, monospace" font-size="12" font-weight="600" fill="#E11D48" text-anchor="start">// ❌ broken：线程池残留 → 脏读 / 泄漏</text>
+<text x="92" y="824" font-family="Menlo, Monaco, monospace" font-size="12" font-weight="400" fill="#64748B" text-anchor="start">TL.set(BigObject()); doWork()</text>
+<rect x="760" y="660" width="384" height="190" rx="12" fill="#FFFBEB" stroke="#D97706" stroke-width="1" filter="url(#sh)"/>
+<rect x="760" y="676" width="4" height="158" rx="2" fill="#D97706" stroke="#D97706" stroke-width="0"/>
+<text x="782" y="690" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="700" fill="#78350F" text-anchor="start">Android 例外：不需要 remove</text>
+<circle cx="784" cy="712" r="3" fill="#D97706"/>
+<text x="797" y="716" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="400" fill="#0F172A" text-anchor="start">Looper.sThreadLocal：static final</text>
+<circle cx="784" cy="738" r="3" fill="#D97706"/>
+<text x="797" y="742" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="400" fill="#0F172A" text-anchor="start">Choreographer.sThreadInstance：同上</text>
+<circle cx="784" cy="764" r="3" fill="#D97706"/>
+<text x="797" y="768" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="400" fill="#0F172A" text-anchor="start">主线程 Looper 生命周期 = 进程</text>
+<circle cx="784" cy="790" r="3" fill="#D97706"/>
+<text x="797" y="794" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="400" fill="#0F172A" text-anchor="start">本就该常驻，key 永不被 GC</text>
+<rect x="782" y="812" width="340" height="28" rx="8" fill="#FFF1F2" stroke="#FFF1F2" stroke-width="0"/>
+<text x="792" y="831" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="600" fill="#9F1239" text-anchor="start">反例：业务对象 + 线程池 → 两头都漏</text>
+<rect x="56" y="878" width="1088" height="40" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" filter="url(#sh)"/>
+<circle cx="80" cy="898" r="10" fill="#E11D48"/>
+<text x="80" y="902" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">✓</text>
+<text x="100" y="903" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="500" fill="#0F172A" text-anchor="start">统一解法 try/finally remove()；线程池脏读、InheritableThreadLocal 继承错位、协程切线程是三个高频追问。</text>
+</svg>

@@ -99,6 +99,7 @@ val events = _events.receiveAsFlow()  // 每个事件只被消费一次
 
 ### 延伸问题
 
+- [[LiveData丢消息与数据倒灌]] — postValue 丢消息与数据倒灌的源码级分析
 - [[Flow冷流vs热流]]
 - [[ViewModel存活原理]]
 - [[Lifecycle感知组件实现]]

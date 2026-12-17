@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1000" viewBox="0 0 1200 1000">
+<title>IdleHandler 唯一的执行入口</title>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="55%" stop-color="#F8FAFC"/><stop offset="100%" stop-color="#EEF2F9"/></linearGradient>
+<linearGradient id="accent" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#7C3AED"/><stop offset="55%" stop-color="#4F46E5"/><stop offset="100%" stop-color="#0EA5E9"/></linearGradient>
+<filter id="sh" x="-20%" y="-25%" width="140%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="7" flood-color="#0F172A" flood-opacity="0.09"/></filter>
+<filter id="sh2" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.18"/></filter>
+<pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.1" fill="#CBD5E1" opacity="0.42"/></pattern>
+</defs>
+<rect width="1200" height="1000" fill="url(#bg)"/>
+<rect width="1200" height="1000" fill="url(#dots)"/>
+<rect x="0" y="0" width="1200" height="5" fill="url(#accent)"/>
+<text x="1144" y="98" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="56" font-weight="700" fill="#DCE5F1" text-anchor="end">01</text>
+<rect x="56" y="30" width="296" height="26" rx="13" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1"/>
+<text x="68" y="48" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#4338CA" text-anchor="start">IDLE WINDOW · 触发窗口</text>
+<rect x="56" y="76" width="5" height="34" rx="2" fill="url(#accent)" stroke="url(#accent)" stroke-width="0"/>
+<text x="74" y="100" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="29" font-weight="600" fill="#0F172A" text-anchor="start">IdleHandler 唯一的执行入口</text>
+<text x="76" y="126" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="400" fill="#64748B" text-anchor="start">它不是「一空闲就回调」，而是「Looper 即将阻塞前的那一轮 next() 里顺带跑一次」</text>
+<path d="M56 146 L1144 146" fill="none" stroke="#DCE5F1" stroke-width="1"/>
+<rect x="56" y="162" width="1088" height="74" rx="14" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1" filter="url(#sh)"/>
+<rect x="56" y="178" width="5" height="42" rx="2" fill="url(#accent)" stroke="url(#accent)" stroke-width="0"/>
+<text x="80" y="194" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#64748B" text-anchor="start">官方接口注释：Callback interface for discovering when a thread is going to block waiting for more messages</text>
+<text x="80" y="220" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15.5" font-weight="700" fill="#312E81" text-anchor="start">→ 语义是「即将阻塞」，不是「空闲」；一次 next() 最多执行一轮，且必须走到第 ⑤ 步</text>
+<rect x="990" y="186" width="150" height="24" rx="12" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1"/>
+<text x="1065.0" y="202" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" font-weight="600" fill="#7C3AED" text-anchor="middle">MessageQueue.next()</text>
+<text x="56" y="268" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15.5" font-weight="600" fill="#0F172A" text-anchor="start">左侧 = 一次 next() 循环的真实顺序</text>
+<text x="744" y="268" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15.5" font-weight="600" fill="#E11D48" text-anchor="start">右侧 = 跳出原因（绿色是唯一入口）</text>
+<rect x="56" y="288" width="650" height="86" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" filter="url(#sh)"/>
+<rect x="56" y="304" width="4" height="54" rx="2" fill="#2563EB" stroke="#2563EB" stroke-width="0"/>
+<circle cx="86" cy="316" r="13" fill="#2563EB" filter="url(#sh2)"/>
+<text x="86" y="321" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+<text x="112" y="321" font-family="Menlo, Monaco, monospace" font-size="13" font-weight="700" fill="#0F172A" text-anchor="start">nativePollOnce(ptr, timeout)</text>
+<text x="112" y="349" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#64748B" text-anchor="start">可能无限等待；addIdleHandler 只 add，不 nativeWake</text>
+<path d="M712 331 L733.1 331.0" fill="none" stroke="#CBD5E1" stroke-width="1.6"/><polygon points="738.0,331.0 731.7,334.0 731.7,328.0" fill="#CBD5E1"/>
+<rect x="744" y="288" width="400" height="86" rx="12" fill="#FFF1F2" stroke="#E11D48" stroke-width="1" filter="url(#sh)"/>
+<rect x="744" y="304" width="4" height="54" rx="2" fill="#E11D48" stroke="#E11D48" stroke-width="0"/>
+<text x="764" y="320" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="700" fill="#E11D48" text-anchor="start">跳过 · 加完没唤醒</text>
+<text x="764" y="347" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="400" fill="#0F172A" text-anchor="start">Looper 已阻塞在 -1 时添加，无 wake → 要等下一次事件唤醒</text>
+<rect x="56" y="388" width="650" height="86" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" filter="url(#sh)"/>
+<rect x="56" y="404" width="4" height="54" rx="2" fill="#2563EB" stroke="#2563EB" stroke-width="0"/>
+<circle cx="86" cy="416" r="13" fill="#2563EB" filter="url(#sh2)"/>
+<text x="86" y="421" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+<text x="112" y="421" font-family="Menlo, Monaco, monospace" font-size="13" font-weight="700" fill="#0F172A" text-anchor="start">msg = mMessages;  // barrier: target == null</text>
+<text x="112" y="449" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#64748B" text-anchor="start">屏障时只取异步消息；空闲判定看 mMessages.when，不是 msg</text>
+<path d="M712 431 L733.1 431.0" fill="none" stroke="#CBD5E1" stroke-width="1.6"/><polygon points="738.0,431.0 731.7,434.0 731.7,428.0" fill="#CBD5E1"/>
+<rect x="744" y="388" width="400" height="86" rx="12" fill="#FFF1F2" stroke="#E11D48" stroke-width="1" filter="url(#sh)"/>
+<rect x="744" y="404" width="4" height="54" rx="2" fill="#E11D48" stroke="#E11D48" stroke-width="0"/>
+<text x="764" y="420" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="700" fill="#E11D48" text-anchor="start">跳过 · 同步屏障挂着</text>
+<text x="764" y="447" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="400" fill="#0F172A" text-anchor="start">barrier.when 已过期 → 判定不空闲 → 阻塞在 nativePollOnce(-1)</text>
+<rect x="56" y="488" width="650" height="86" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" filter="url(#sh)"/>
+<rect x="56" y="504" width="4" height="54" rx="2" fill="#2563EB" stroke="#2563EB" stroke-width="0"/>
+<circle cx="86" cy="516" r="13" fill="#2563EB" filter="url(#sh2)"/>
+<text x="86" y="521" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+<text x="112" y="521" font-family="Menlo, Monaco, monospace" font-size="13" font-weight="700" fill="#0F172A" text-anchor="start">if (msg != null &amp;&amp; now &gt;= msg.when) return msg;</text>
+<text x="112" y="549" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#64748B" text-anchor="start">队首消息到期 → 直接返回，跳过下面全部</text>
+<path d="M712 531 L733.1 531.0" fill="none" stroke="#CBD5E1" stroke-width="1.6"/><polygon points="738.0,531.0 731.7,534.0 731.7,528.0" fill="#CBD5E1"/>
+<rect x="744" y="488" width="400" height="86" rx="12" fill="#FFF1F2" stroke="#E11D48" stroke-width="1" filter="url(#sh)"/>
+<rect x="744" y="504" width="4" height="54" rx="2" fill="#E11D48" stroke="#E11D48" stroke-width="0"/>
+<text x="764" y="520" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="700" fill="#E11D48" text-anchor="start">跳过 · ★ 最常见：主线程不空闲</text>
+<text x="764" y="547" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="400" fill="#0F172A" text-anchor="start">连续消息 / 动画 / 高频 post 让 now &gt;= when 恒成立</text>
+<rect x="56" y="588" width="650" height="86" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" filter="url(#sh)"/>
+<rect x="56" y="604" width="4" height="54" rx="2" fill="#2563EB" stroke="#2563EB" stroke-width="0"/>
+<circle cx="86" cy="616" r="13" fill="#2563EB" filter="url(#sh2)"/>
+<text x="86" y="621" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">4</text>
+<text x="112" y="621" font-family="Menlo, Monaco, monospace" font-size="13" font-weight="700" fill="#0F172A" text-anchor="start">if (mQuitting) { dispose(); return null; }</text>
+<text x="112" y="649" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#64748B" text-anchor="start">退出判断排在 IdleHandler 之前</text>
+<path d="M712 631 L733.1 631.0" fill="none" stroke="#CBD5E1" stroke-width="1.6"/><polygon points="738.0,631.0 731.7,634.0 731.7,628.0" fill="#CBD5E1"/>
+<rect x="744" y="588" width="400" height="86" rx="12" fill="#FFF1F2" stroke="#E11D48" stroke-width="1" filter="url(#sh)"/>
+<rect x="744" y="604" width="4" height="54" rx="2" fill="#E11D48" stroke="#E11D48" stroke-width="0"/>
+<text x="764" y="620" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="700" fill="#E11D48" text-anchor="start">跳过 · Looper 已退出</text>
+<text x="764" y="647" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="400" fill="#0F172A" text-anchor="start">quit / quitSafely 后 dispose，mPtr = 0 直接 return null</text>
+<rect x="56" y="688" width="650" height="86" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" filter="url(#sh)"/>
+<rect x="56" y="704" width="4" height="54" rx="2" fill="#0D9488" stroke="#0D9488" stroke-width="0"/>
+<circle cx="86" cy="716" r="13" fill="#0D9488" filter="url(#sh2)"/>
+<text x="86" y="721" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">5</text>
+<text x="112" y="721" font-family="Menlo, Monaco, monospace" font-size="13" font-weight="700" fill="#0F172A" text-anchor="start">count &lt; 0 &amp;&amp; (mMessages == null || now &lt; mMessages.when)</text>
+<text x="112" y="749" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#64748B" text-anchor="start">★ 唯一入口：队列空，或队首消息在未来</text>
+<path d="M712 731 L733.1 731.0" fill="none" stroke="#CBD5E1" stroke-width="1.6"/><polygon points="738.0,731.0 731.7,734.0 731.7,728.0" fill="#CBD5E1"/>
+<rect x="744" y="688" width="400" height="86" rx="12" fill="#F0FDFA" stroke="#0D9488" stroke-width="1" filter="url(#sh)"/>
+<rect x="744" y="704" width="4" height="54" rx="2" fill="#0D9488" stroke="#0D9488" stroke-width="0"/>
+<text x="764" y="720" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="700" fill="#0D9488" text-anchor="start">✓ 唯一触发窗口</text>
+<text x="764" y="747" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="400" fill="#0F172A" text-anchor="start">一次 next() 只跑一轮；判定为「不空闲」就整段跳过</text>
+<rect x="56" y="788" width="650" height="86" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" filter="url(#sh)"/>
+<rect x="56" y="804" width="4" height="54" rx="2" fill="#2563EB" stroke="#2563EB" stroke-width="0"/>
+<circle cx="86" cy="816" r="13" fill="#2563EB" filter="url(#sh2)"/>
+<text x="86" y="821" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">6</text>
+<text x="112" y="821" font-family="Menlo, Monaco, monospace" font-size="13" font-weight="700" fill="#0F172A" text-anchor="start">toArray() 快照 → queueIdle() 循环</text>
+<text x="112" y="849" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#64748B" text-anchor="start">keep=false 移除；跑完 count = 0，本轮不再回头</text>
+<path d="M712 831 L733.1 831.0" fill="none" stroke="#CBD5E1" stroke-width="1.6"/><polygon points="738.0,831.0 731.7,834.0 731.7,828.0" fill="#CBD5E1"/>
+<rect x="744" y="788" width="400" height="86" rx="12" fill="#FFF1F2" stroke="#E11D48" stroke-width="1" filter="url(#sh)"/>
+<rect x="744" y="804" width="4" height="54" rx="2" fill="#E11D48" stroke="#E11D48" stroke-width="0"/>
+<text x="764" y="820" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="700" fill="#E11D48" text-anchor="start">跳过 · 跑一次就消失</text>
+<text x="764" y="847" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="400" fill="#0F172A" text-anchor="start">return false 自动移除；抛异常被 Log.wtf 吞掉后也移除</text>
+<rect x="56" y="938" width="1088" height="40" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" filter="url(#sh)"/>
+<circle cx="80" cy="958" r="10" fill="#0D9488"/>
+<text x="80" y="962" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">✓</text>
+<text x="100" y="963" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="500" fill="#0F172A" text-anchor="start">一句话：只有「队空 / 队首消息在未来」且 Looper 还活着、本轮没跑过，queueIdle() 才会被调用。</text>
+</svg>

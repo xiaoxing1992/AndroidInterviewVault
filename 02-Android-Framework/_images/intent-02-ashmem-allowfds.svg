@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1000" viewBox="0 0 1200 1000">
+<title>Bitmap 为什么有时不崩</title>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="55%" stop-color="#F8FAFC"/><stop offset="100%" stop-color="#EEF2F9"/></linearGradient>
+<linearGradient id="accent" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#7C3AED"/><stop offset="55%" stop-color="#4F46E5"/><stop offset="100%" stop-color="#0EA5E9"/></linearGradient>
+<filter id="sh" x="-20%" y="-25%" width="140%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="7" flood-color="#0F172A" flood-opacity="0.09"/></filter>
+<filter id="sh2" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.18"/></filter>
+<pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.1" fill="#CBD5E1" opacity="0.42"/></pattern>
+</defs>
+<rect width="1200" height="1000" fill="url(#bg)"/>
+<rect width="1200" height="1000" fill="url(#dots)"/>
+<rect x="0" y="0" width="1200" height="5" fill="url(#accent)"/>
+<text x="1144" y="98" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="56" font-weight="700" fill="#DCE5F1" text-anchor="end">02</text>
+<rect x="56" y="30" width="296" height="26" rx="13" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1"/>
+<text x="68" y="48" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#4338CA" text-anchor="start">IPC · ASHMEM / allowFds</text>
+<rect x="56" y="76" width="5" height="34" rx="2" fill="url(#accent)" stroke="url(#accent)" stroke-width="0"/>
+<text x="74" y="100" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="29" font-weight="600" fill="#0F172A" text-anchor="start">Bitmap 为什么有时不崩</text>
+<text x="76" y="126" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="400" fill="#64748B" text-anchor="start">分水岭不是 Bitmap，而是 Parcel.allowFds()：像素原地写 Parcel，还是只传一个 ashmem fd</text>
+<path d="M56 146 L1144 146" fill="none" stroke="#DCE5F1" stroke-width="1"/>
+<rect x="56" y="166" width="1088" height="72" rx="14" fill="#F5F3FF" stroke="#DDD6FE" stroke-width="1" filter="url(#sh)"/>
+<rect x="56" y="182" width="5" height="40" rx="2" fill="#7C3AED" stroke="#7C3AED" stroke-width="0"/>
+<text x="80" y="198" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="20" font-weight="700" fill="#4C1D95" text-anchor="start">决定生死的是 Parcel.allowFds()，不是 Bitmap 本身</text>
+<text x="80" y="222" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" font-weight="400" fill="#64748B" text-anchor="start">true → 只传 ashmem fd（几十字节）；false（Intent extras）→ 像素原地写进 1016KB 缓冲 → 崩</text>
+<rect x="1000" y="188" width="124" height="24" rx="12" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1"/>
+<text x="1062.0" y="204" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#7C3AED" text-anchor="middle">16KB 阈值</text>
+<text x="56" y="272" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="600" fill="#0F172A" text-anchor="start">①  同一个 Bitmap，两条通道，结果相反</text>
+<rect x="56" y="292" width="540" height="310" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" filter="url(#sh)"/>
+<rect x="56" y="308" width="4" height="278" rx="2" fill="#E11D48" stroke="#E11D48" stroke-width="0"/>
+<text x="76" y="322" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15.5" font-weight="700" fill="#9F1239" text-anchor="start">A · Intent extras</text>
+<rect x="428" y="304" width="146" height="24" rx="12" fill="#FFF1F2" stroke="#E11D48" stroke-width="1"/>
+<text x="501.0" y="320" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="600" fill="#E11D48" text-anchor="middle">allowFds = false</text>
+<path d="M76 336 L576 336" fill="none" stroke="#E2E8F0" stroke-width="1"/>
+<circle cx="88" cy="362" r="10" fill="#E11D48" filter="url(#sh2)"/>
+<text x="88" y="367" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+<text x="108" y="358" font-family="Menlo, Monaco, monospace" font-size="11.5" font-weight="400" fill="#9F1239" text-anchor="start">intent.putExtra("bitmap", bigBitmap)</text>
+<text x="108" y="374" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" font-weight="400" fill="#64748B" text-anchor="start">准备把整个 Bitmap 塞进 extras</text>
+<circle cx="88" cy="402" r="10" fill="#E11D48" filter="url(#sh2)"/>
+<text x="88" y="407" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+<text x="108" y="398" font-family="Menlo, Monaco, monospace" font-size="11.5" font-weight="400" fill="#9F1239" text-anchor="start">prepareToLeaveProcess()</text>
+<text x="108" y="414" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" font-weight="400" fill="#64748B" text-anchor="start">Instrumentation 启动前调用 → setAllowFds(false)</text>
+<circle cx="88" cy="442" r="10" fill="#E11D48" filter="url(#sh2)"/>
+<text x="88" y="447" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+<text x="108" y="438" font-family="Menlo, Monaco, monospace" font-size="11.5" font-weight="400" fill="#9F1239" text-anchor="start">Bundle.writeToParcel()</text>
+<text x="108" y="454" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" font-weight="400" fill="#64748B" text-anchor="start">pushAllowFds(false) 传进 Parcel</text>
+<circle cx="88" cy="482" r="10" fill="#E11D48" filter="url(#sh2)"/>
+<text x="88" y="487" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">4</text>
+<text x="108" y="478" font-family="Menlo, Monaco, monospace" font-size="11.5" font-weight="400" fill="#9F1239" text-anchor="start">Bitmap_writeToParcel()</text>
+<text x="108" y="494" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" font-weight="400" fill="#64748B" text-anchor="start">p.allowFds()==false → writeBlob 只能原地写</text>
+<circle cx="88" cy="522" r="10" fill="#E11D48" filter="url(#sh2)"/>
+<text x="88" y="527" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">5</text>
+<text x="108" y="518" font-family="Menlo, Monaco, monospace" font-size="11.5" font-weight="400" fill="#9F1239" text-anchor="start">8MB 像素 → 1016KB 共享缓冲</text>
+<text x="108" y="534" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" font-weight="400" fill="#64748B" text-anchor="start">缓冲区被撑爆</text>
+<rect x="76" y="560" width="500" height="30" rx="8" fill="#FFF1F2" stroke="#E11D48" stroke-width="1"/>
+<text x="326" y="580" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" font-weight="700" fill="#9F1239" text-anchor="middle">❌  TransactionTooLargeException</text>
+<rect x="616" y="292" width="528" height="310" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" filter="url(#sh)"/>
+<rect x="616" y="308" width="4" height="278" rx="2" fill="#0D9488" stroke="#0D9488" stroke-width="0"/>
+<text x="636" y="322" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15.5" font-weight="700" fill="#134E4A" text-anchor="start">B · putBinder + AIDL</text>
+<rect x="992" y="304" width="132" height="24" rx="12" fill="#F0FDFA" stroke="#0D9488" stroke-width="1"/>
+<text x="1058.0" y="320" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="600" fill="#0D9488" text-anchor="middle">allowFds = true</text>
+<path d="M636 336 L1124 336" fill="none" stroke="#E2E8F0" stroke-width="1"/>
+<circle cx="648" cy="362" r="10" fill="#0D9488" filter="url(#sh2)"/>
+<text x="648" y="367" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+<text x="668" y="358" font-family="Menlo, Monaco, monospace" font-size="11.5" font-weight="400" fill="#134E4A" text-anchor="start">bundle.putBinder("p", stub)</text>
+<text x="668" y="374" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" font-weight="400" fill="#64748B" text-anchor="start">extras 里只写 Binder 引用（不需 fd）</text>
+<circle cx="648" cy="402" r="10" fill="#0D9488" filter="url(#sh2)"/>
+<text x="648" y="407" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+<text x="668" y="398" font-family="Menlo, Monaco, monospace" font-size="11.5" font-weight="400" fill="#134E4A" text-anchor="start">Binder 引用穿过 allowFds=false</text>
+<text x="668" y="414" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" font-weight="400" fill="#64748B" text-anchor="start">writeStrongBinder 不依赖文件描述符</text>
+<circle cx="648" cy="442" r="10" fill="#0D9488" filter="url(#sh2)"/>
+<text x="648" y="447" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+<text x="668" y="438" font-family="Menlo, Monaco, monospace" font-size="11.5" font-weight="400" fill="#134E4A" text-anchor="start">asInterface(...).getBitmap()</text>
+<text x="668" y="454" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" font-weight="400" fill="#64748B" text-anchor="start">接收方发起一次新的 AIDL 事务</text>
+<circle cx="648" cy="482" r="10" fill="#0D9488" filter="url(#sh2)"/>
+<text x="648" y="487" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">4</text>
+<text x="668" y="478" font-family="Menlo, Monaco, monospace" font-size="11.5" font-weight="400" fill="#134E4A" text-anchor="start">新 Parcel 默认 allowFds=true</text>
+<text x="668" y="494" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" font-weight="400" fill="#64748B" text-anchor="start">Bitmap_writeToParcel → writeBlobFromFd</text>
+<circle cx="648" cy="522" r="10" fill="#0D9488" filter="url(#sh2)"/>
+<text x="648" y="527" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">5</text>
+<text x="668" y="518" font-family="Menlo, Monaco, monospace" font-size="11.5" font-weight="400" fill="#134E4A" text-anchor="start">Parcel 里只有 fd + 宽高/config</text>
+<text x="668" y="534" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" font-weight="400" fill="#64748B" text-anchor="start">几十字节，像素不进缓冲</text>
+<rect x="636" y="560" width="488" height="30" rx="8" fill="#F0FDFA" stroke="#0D9488" stroke-width="1"/>
+<text x="880" y="580" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" font-weight="700" fill="#134E4A" text-anchor="middle">✅  成功：像素从未经过 Binder 缓冲</text>
+<text x="56" y="640" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="600" fill="#0F172A" text-anchor="start">②  ashmem 为什么不占缓冲：Binder 只负责递「句柄」</text>
+<rect x="56" y="666" width="202" height="110" rx="12" fill="#EFF6FF" stroke="#2563EB" stroke-width="1" filter="url(#sh)"/>
+<rect x="56" y="682" width="4" height="78" rx="2" fill="#2563EB" stroke="#2563EB" stroke-width="0"/>
+<circle cx="78" cy="690" r="10" fill="#2563EB" filter="url(#sh2)"/>
+<text x="78" y="695" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+<text x="74" y="722" font-family="Menlo, Monaco, monospace" font-size="10" font-weight="700" fill="#1E3A8A" text-anchor="start">ashmem_create_region</text>
+<text x="74" y="744" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" font-weight="400" fill="#64748B" text-anchor="start">建 8MB 匿名共享内存</text>
+<path d="M260 721 L269.8 721.0" fill="none" stroke="#94A3B8" stroke-width="1.6"/><polygon points="274.0,721.0 268.6,723.6 268.6,718.4" fill="#94A3B8"/>
+<rect x="278" y="666" width="202" height="110" rx="12" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1" filter="url(#sh)"/>
+<rect x="278" y="682" width="4" height="78" rx="2" fill="#7C3AED" stroke="#7C3AED" stroke-width="0"/>
+<circle cx="300" cy="690" r="10" fill="#7C3AED" filter="url(#sh2)"/>
+<text x="300" y="695" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+<text x="296" y="722" font-family="Menlo, Monaco, monospace" font-size="11.5" font-weight="700" fill="#4C1D95" text-anchor="start">mmap + memcpy</text>
+<text x="296" y="744" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" font-weight="400" fill="#64748B" text-anchor="start">像素写进共享区</text>
+<path d="M482 721 L491.8 721.0" fill="none" stroke="#94A3B8" stroke-width="1.6"/><polygon points="496.0,721.0 490.6,723.6 490.6,718.4" fill="#94A3B8"/>
+<rect x="500" y="666" width="202" height="110" rx="12" fill="#F0FDFA" stroke="#0D9488" stroke-width="1" filter="url(#sh)"/>
+<rect x="500" y="682" width="4" height="78" rx="2" fill="#0D9488" stroke="#0D9488" stroke-width="0"/>
+<circle cx="522" cy="690" r="10" fill="#0D9488" filter="url(#sh2)"/>
+<text x="522" y="695" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+<text x="518" y="722" font-family="Menlo, Monaco, monospace" font-size="11.5" font-weight="700" fill="#134E4A" text-anchor="start">writeFileDescriptor</text>
+<text x="518" y="744" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" font-weight="400" fill="#64748B" text-anchor="start">Parcel 里只有这个 fd</text>
+<path d="M704 721 L713.8 721.0" fill="none" stroke="#94A3B8" stroke-width="1.6"/><polygon points="718.0,721.0 712.6,723.6 712.6,718.4" fill="#94A3B8"/>
+<rect x="722" y="666" width="202" height="110" rx="12" fill="#FFFBEB" stroke="#D97706" stroke-width="1" filter="url(#sh)"/>
+<rect x="722" y="682" width="4" height="78" rx="2" fill="#D97706" stroke="#D97706" stroke-width="0"/>
+<circle cx="744" cy="690" r="10" fill="#D97706" filter="url(#sh2)"/>
+<text x="744" y="695" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">4</text>
+<text x="740" y="722" font-family="Menlo, Monaco, monospace" font-size="11.5" font-weight="700" fill="#78350F" text-anchor="start">Binder 驱动平移 fd</text>
+<text x="740" y="744" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" font-weight="400" fill="#64748B" text-anchor="start">目标进程拿到自己的 fd</text>
+<path d="M926 721 L935.8 721.0" fill="none" stroke="#94A3B8" stroke-width="1.6"/><polygon points="940.0,721.0 934.6,723.6 934.6,718.4" fill="#94A3B8"/>
+<rect x="944" y="666" width="202" height="110" rx="12" fill="#FFF1F2" stroke="#E11D48" stroke-width="1" filter="url(#sh)"/>
+<rect x="944" y="682" width="4" height="78" rx="2" fill="#E11D48" stroke="#E11D48" stroke-width="0"/>
+<circle cx="966" cy="690" r="10" fill="#E11D48" filter="url(#sh2)"/>
+<text x="966" y="695" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">5</text>
+<text x="962" y="722" font-family="Menlo, Monaco, monospace" font-size="11.5" font-weight="700" fill="#9F1239" text-anchor="start">readBlob + mmap</text>
+<text x="962" y="744" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" font-weight="400" fill="#64748B" text-anchor="start">映射同一块物理页直接读</text>
+<rect x="56" y="794" width="524" height="62" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" filter="url(#sh)"/>
+<rect x="56" y="810" width="4" height="30" rx="2" fill="#2563EB" stroke="#2563EB" stroke-width="0"/>
+<text x="76" y="818" font-family="Menlo, Monaco, monospace" font-size="12" font-weight="700" fill="#1E3A8A" text-anchor="start">Parcel.writeBlob(byte[])</text>
+<text x="76" y="840" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="400" fill="#64748B" text-anchor="start">大数据自动建 ashmem region，只传 fd（&gt; 16KB）</text>
+<rect x="616" y="794" width="528" height="62" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" filter="url(#sh)"/>
+<rect x="616" y="810" width="4" height="30" rx="2" fill="#E11D48" stroke="#E11D48" stroke-width="0"/>
+<text x="636" y="818" font-family="Menlo, Monaco, monospace" font-size="12" font-weight="700" fill="#9F1239" text-anchor="start">Parcel.writeByteArray(byte[])</text>
+<text x="636" y="840" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="400" fill="#64748B" text-anchor="start">永远原地写入 Parcel，8MB 直接撑爆缓冲</text>
+<rect x="56" y="938" width="1088" height="40" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" filter="url(#sh)"/>
+<circle cx="80" cy="958" r="10" fill="#7C3AED"/>
+<text x="80" y="962" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">✓</text>
+<text x="100" y="963" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="500" fill="#0F172A" text-anchor="start">Intent extras 会 setAllowFds(false) 关掉 ashmem；生产别赌隐式开关，显式用 URI / fd / SharedMemory。</text>
+</svg>

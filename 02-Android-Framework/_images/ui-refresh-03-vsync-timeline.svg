@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="640" viewBox="0 0 1200 640">
+<title>一帧的生命周期：为什么是 2~3 个 VSYNC 周期</title>
+<rect x="0" y="0" width="1200" height="640" rx="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0"/>
+<text x="60" y="54" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="24" font-weight="500" fill="#2C2C2A" text-anchor="start">一帧的生命周期：为什么是 2~3 个 VSYNC 周期</text>
+<text x="60" y="82" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="400" fill="#5F5E5A" text-anchor="start">VSYNC-app 触发绘制 → VSYNC-sf 触发合成 → VSYNC-display 刷新屏幕（60Hz 下每周期 16.6 ms）</text>
+<path d="M60 100 L1140 100" fill="none" stroke="#E5E5E0" stroke-width="1"/>
+<rect x="200" y="116" width="360" height="30" rx="6" fill="#E6F1FB" stroke="#185FA5" stroke-width="1"/>
+<text x="380.0" y="136" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="500" fill="#2C2C2A" text-anchor="middle">周期 1 · App 绘制 + RenderThread 渲染</text>
+<rect x="560" y="116" width="360" height="30" rx="6" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1"/>
+<text x="740.0" y="136" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="500" fill="#2C2C2A" text-anchor="middle">周期 2 · SurfaceFlinger 合成</text>
+<rect x="920" y="116" width="220" height="30" rx="6" fill="#FAEEDA" stroke="#854F0B" stroke-width="1"/>
+<text x="1030.0" y="136" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="500" fill="#2C2C2A" text-anchor="middle">周期 3 · Display 刷新</text>
+<path d="M200 152 L200 430" fill="none" stroke="#B4B2A9" stroke-width="1" stroke-dasharray="4 4"/>
+<path d="M560 152 L560 430" fill="none" stroke="#B4B2A9" stroke-width="1" stroke-dasharray="4 4"/>
+<path d="M920 152 L920 430" fill="none" stroke="#B4B2A9" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="200" y="450" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="500" fill="#5F5E5A" text-anchor="middle">VSYNC #1   0 ms</text>
+<text x="560" y="450" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="500" fill="#5F5E5A" text-anchor="middle">VSYNC #2   16.6 ms</text>
+<text x="920" y="450" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="500" fill="#5F5E5A" text-anchor="middle">VSYNC #3   33.3 ms</text>
+<text x="60" y="184" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="500" fill="#2C2C2A" text-anchor="start">App 主线程</text>
+<text x="60" y="252" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="500" fill="#2C2C2A" text-anchor="start">RenderThread</text>
+<text x="60" y="320" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="500" fill="#2C2C2A" text-anchor="start">SurfaceFlinger</text>
+<text x="60" y="388" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="500" fill="#2C2C2A" text-anchor="start">Display</text>
+<path d="M60 212 L1140 212" fill="none" stroke="#F2F2EE" stroke-width="1"/>
+<path d="M60 280 L1140 280" fill="none" stroke="#F2F2EE" stroke-width="1"/>
+<path d="M60 348 L1140 348" fill="none" stroke="#F2F2EE" stroke-width="1"/>
+<rect x="200" y="158" width="58" height="40" rx="5" fill="#B5D4F4" stroke="#185FA5" stroke-width="1"/>
+<text x="229.0" y="183" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="500" fill="#042C53" text-anchor="middle">Input</text>
+<rect x="258" y="158" width="82" height="40" rx="5" fill="#E6F1FB" stroke="#185FA5" stroke-width="1"/>
+<text x="299.0" y="183" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="500" fill="#042C53" text-anchor="middle">Animation</text>
+<rect x="340" y="158" width="68" height="40" rx="5" fill="#B5D4F4" stroke="#185FA5" stroke-width="1"/>
+<text x="374.0" y="183" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="500" fill="#042C53" text-anchor="middle">measure</text>
+<rect x="408" y="158" width="54" height="40" rx="5" fill="#E6F1FB" stroke="#185FA5" stroke-width="1"/>
+<text x="435.0" y="183" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="500" fill="#042C53" text-anchor="middle">layout</text>
+<rect x="462" y="158" width="58" height="40" rx="5" fill="#B5D4F4" stroke="#185FA5" stroke-width="1"/>
+<text x="491.0" y="183" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="500" fill="#042C53" text-anchor="middle">draw</text>
+<rect x="460" y="226" width="200" height="40" rx="8" fill="#9FE1CB" stroke="#0F6E56" stroke-width="1"/>
+<text x="560" y="251" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="500" fill="#04342C" text-anchor="middle">GPU 渲染 → queueBuffer</text>
+<rect x="620" y="294" width="240" height="40" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="1"/>
+<text x="740" y="319" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="500" fill="#2C2C2A" text-anchor="middle">合成所有 Layer（HWC）</text>
+<rect x="930" y="362" width="200" height="40" rx="8" fill="#FAC775" stroke="#854F0B" stroke-width="1"/>
+<text x="1030" y="387" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="500" fill="#412402" text-anchor="middle">显示 Frame N</text>
+<path d="M520 198 L474.7 221.6" fill="none" stroke="#888780" stroke-width="1.5"/><polygon points="470.0,224.0 474.2,218.4 477.0,223.8" fill="#888780"/>
+<text x="534" y="216" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="400" fill="#5F5E5A" text-anchor="start">DisplayList</text>
+<path d="M660 266 L643.2 287.8" fill="none" stroke="#888780" stroke-width="1.5"/><polygon points="640.0,292.0 641.4,285.1 646.3,288.9" fill="#888780"/>
+<text x="674" y="284" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="400" fill="#5F5E5A" text-anchor="start">BufferQueue</text>
+<path d="M860 334 L935.0 358.4" fill="none" stroke="#888780" stroke-width="1.5"/><polygon points="940.0,360.0 933.1,360.9 934.9,355.2" fill="#888780"/>
+<text x="60" y="486" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="500" fill="#2C2C2A" text-anchor="start">Triple Buffering：3 个 Buffer 轮转，App / SurfaceFlinger / Display 并行互不阻塞</text>
+<rect x="60" y="502" width="340" height="86" rx="10" fill="#FAEEDA" stroke="#854F0B" stroke-width="1"/>
+<text x="78" y="530" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="500" fill="#2C2C2A" text-anchor="start">Buffer A</text>
+<text x="78" y="556" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#2C2C2A" text-anchor="start">Display 正在显示</text>
+<text x="78" y="576" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#5F5E5A" text-anchor="start">被 Display 持有</text>
+<rect x="420" y="502" width="340" height="86" rx="10" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1"/>
+<text x="438" y="530" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="500" fill="#2C2C2A" text-anchor="start">Buffer B</text>
+<text x="438" y="556" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#2C2C2A" text-anchor="start">SurfaceFlinger 正在合成</text>
+<text x="438" y="576" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#5F5E5A" text-anchor="start">acquireBuffer()</text>
+<rect x="780" y="502" width="340" height="86" rx="10" fill="#E6F1FB" stroke="#185FA5" stroke-width="1"/>
+<text x="798" y="530" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="500" fill="#2C2C2A" text-anchor="start">Buffer C</text>
+<text x="798" y="556" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#2C2C2A" text-anchor="start">App 正在绘制下一帧</text>
+<text x="798" y="576" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#5F5E5A" text-anchor="start">dequeueBuffer() → queueBuffer()</text>
+<text x="60" y="612" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#5F5E5A" text-anchor="start">轮转：dequeueBuffer() 取空闲 Buffer → 绘制 → queueBuffer() 入队 → acquireBuffer() 取走合成 → releaseBuffer() 归还空闲队列</text>
+</svg>

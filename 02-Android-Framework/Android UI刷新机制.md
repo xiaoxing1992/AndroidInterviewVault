@@ -16,6 +16,27 @@ UI 刷新链路：invalidate/requestLayout → ViewRootImpl.scheduleTraversals()
 
 ## 深入解析
 
+### 流程图（图片版）
+
+> 下面 4 张图是本文各段 ASCII 流程的图示版。图片在 `02-Android-Framework/_images/`，
+> PNG 为 2 倍分辨率（可直接看），同名 SVG 是矢量源文件（可无损缩放 / 修改文字）。
+
+**图 1 · 全链路总览：invalidate → 屏幕，7 个阶段**
+
+![Android UI 刷新全链路|700](_images/ui-refresh-01-pipeline.png)
+
+**图 2 · 同步屏障与异步消息：MessageQueue.next() 的分支**
+
+![同步屏障与异步消息](_images/ui-refresh-02-sync-barrier.png)
+
+**图 3 · 一帧的生命周期与 Triple Buffering：为什么要 2~3 个 VSYNC 周期**
+
+![一帧的 VSYNC 时序与 Triple Buffering](_images/ui-refresh-03-vsync-timeline.png)
+
+**图 4 · 触发方式对比与 Choreographer.doFrame() 回调顺序**
+
+![触发方式与 doFrame 回调顺序](_images/ui-refresh-04-trigger-and-doframe.png)
+
 ### 原理层（源码级）
 
 **整体架构：**
@@ -193,6 +214,8 @@ Looper 也是同样的模式：
   private static final ThreadLocal<Looper> sThreadLocal = new ThreadLocal<>();
   → 每个线程一个 Looper
 ```
+
+> 完整原理见 [[ThreadLocal原理与内存泄漏]]（数据结构 / 弱引用 key / 内存泄漏 / remove 时机）。
 
 ---
 

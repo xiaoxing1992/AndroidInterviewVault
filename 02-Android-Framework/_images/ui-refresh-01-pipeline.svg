@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="820" viewBox="0 0 1200 820">
+<title>Android UI 刷新全链路</title>
+<rect x="0" y="0" width="1200" height="820" rx="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0"/>
+<text x="60" y="54" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="24" font-weight="500" fill="#2C2C2A" text-anchor="start">Android UI 刷新全链路</text>
+<text x="60" y="82" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="400" fill="#5F5E5A" text-anchor="start">从 invalidate 到屏幕 · 7 个阶段 · 2~3 个 VSYNC 周期（约 33–50 ms @60Hz）</text>
+<path d="M60 100 L1140 100" fill="none" stroke="#E5E5E0" stroke-width="1"/>
+<rect x="280" y="124" width="860" height="76" rx="10" fill="#E6F1FB" stroke="#185FA5" stroke-width="1"/>
+<text x="302" y="154" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="500" fill="#042C53" text-anchor="start">invalidate() / requestLayout() → 沿 View 树向上传递脏区域到 ViewRootImpl</text>
+<text x="302" y="180" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#5F5E5A" text-anchor="start">内容变化只走 draw；尺寸 / 位置变化走 measure + layout + draw</text>
+<rect x="1000" y="138" width="124" height="24" rx="12" fill="#FFFFFF" stroke="#185FA5" stroke-width="1"/>
+<text x="1062.0" y="154" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="500" fill="#185FA5" text-anchor="middle">App 主线程</text>
+<circle cx="88" cy="162" r="19" fill="#E6F1FB" stroke="#185FA5" stroke-width="1.5"/>
+<text x="88" y="168" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="500" fill="#042C53" text-anchor="middle">1</text>
+<text x="122" y="158" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="500" fill="#2C2C2A" text-anchor="start">触发刷新</text>
+<text x="122" y="180" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="400" fill="#5F5E5A" text-anchor="start">STEP 1</text>
+<path d="M88 186 L88.0 211.5" fill="none" stroke="#B5D4F4" stroke-width="1.5"/><polygon points="88.0,216.0 85.4,210.6 90.6,210.6" fill="#B5D4F4"/>
+<rect x="280" y="218" width="860" height="76" rx="10" fill="#E6F1FB" stroke="#185FA5" stroke-width="1"/>
+<text x="302" y="248" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="500" fill="#042C53" text-anchor="start">scheduleTraversals()：postSyncBarrier() 插屏障 + postCallback(TRAVERSAL) 注册回调</text>
+<text x="302" y="274" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#5F5E5A" text-anchor="start">Choreographer.requestNextVsync() 等待下一个 VSYNC；一帧内多次请求合并为一次绘制</text>
+<rect x="1000" y="232" width="124" height="24" rx="12" fill="#FFFFFF" stroke="#185FA5" stroke-width="1"/>
+<text x="1062.0" y="248" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="500" fill="#185FA5" text-anchor="middle">App 主线程</text>
+<circle cx="88" cy="256" r="19" fill="#E6F1FB" stroke="#185FA5" stroke-width="1.5"/>
+<text x="88" y="262" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="500" fill="#042C53" text-anchor="middle">2</text>
+<text x="122" y="252" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="500" fill="#2C2C2A" text-anchor="start">排队等 VSYNC</text>
+<text x="122" y="274" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="400" fill="#5F5E5A" text-anchor="start">STEP 2</text>
+<path d="M88 280 L88.0 305.5" fill="none" stroke="#B5D4F4" stroke-width="1.5"/><polygon points="88.0,310.0 85.4,304.6 90.6,304.6" fill="#B5D4F4"/>
+<rect x="280" y="312" width="860" height="76" rx="10" fill="#FAEEDA" stroke="#854F0B" stroke-width="1"/>
+<text x="302" y="342" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="500" fill="#412402" text-anchor="start">VSYNC-app → Choreographer.onVsync() 投递异步消息（setAsynchronous(true)）穿越同步屏障</text>
+<text x="302" y="368" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#5F5E5A" text-anchor="start">屏障挡住普通消息，保证绘制任务优先于其它 Message 执行</text>
+<rect x="1000" y="326" width="124" height="24" rx="12" fill="#FFFFFF" stroke="#854F0B" stroke-width="1"/>
+<text x="1062.0" y="342" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="500" fill="#854F0B" text-anchor="middle">Choreographer</text>
+<circle cx="88" cy="350" r="19" fill="#FAEEDA" stroke="#854F0B" stroke-width="1.5"/>
+<text x="88" y="356" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="500" fill="#412402" text-anchor="middle">3</text>
+<text x="122" y="346" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="500" fill="#2C2C2A" text-anchor="start">VSYNC 到来</text>
+<text x="122" y="368" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="400" fill="#5F5E5A" text-anchor="start">STEP 3</text>
+<path d="M88 374 L88.0 399.5" fill="none" stroke="#B5D4F4" stroke-width="1.5"/><polygon points="88.0,404.0 85.4,398.6 90.6,398.6" fill="#B5D4F4"/>
+<rect x="280" y="406" width="860" height="76" rx="10" fill="#FAEEDA" stroke="#854F0B" stroke-width="1"/>
+<text x="302" y="436" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="500" fill="#412402" text-anchor="start">Choreographer.doFrame()：Input → Animation → Insets Animation → Traversal → Commit</text>
+<text x="302" y="462" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#5F5E5A" text-anchor="start">掉帧检测在 doFrame 开头；Traversal 阶段才执行 View 三大流程</text>
+<rect x="1000" y="420" width="124" height="24" rx="12" fill="#FFFFFF" stroke="#854F0B" stroke-width="1"/>
+<text x="1062.0" y="436" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="500" fill="#854F0B" text-anchor="middle">Choreographer</text>
+<circle cx="88" cy="444" r="19" fill="#FAEEDA" stroke="#854F0B" stroke-width="1.5"/>
+<text x="88" y="450" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="500" fill="#412402" text-anchor="middle">4</text>
+<text x="122" y="440" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="500" fill="#2C2C2A" text-anchor="start">回调调度</text>
+<text x="122" y="462" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="400" fill="#5F5E5A" text-anchor="start">STEP 4</text>
+<path d="M88 468 L88.0 493.5" fill="none" stroke="#B5D4F4" stroke-width="1.5"/><polygon points="88.0,498.0 85.4,492.6 90.6,492.6" fill="#B5D4F4"/>
+<rect x="280" y="500" width="860" height="76" rx="10" fill="#E6F1FB" stroke="#185FA5" stroke-width="1"/>
+<text x="302" y="530" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="500" fill="#042C53" text-anchor="start">doTraversal() 移除屏障 → performTraversals()：measure → layout → draw → 构建 DisplayList</text>
+<text x="302" y="556" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#5F5E5A" text-anchor="start">硬件加速下只重建脏 View 的 RenderNode，其余复用上次 DisplayList</text>
+<rect x="1000" y="514" width="124" height="24" rx="12" fill="#FFFFFF" stroke="#185FA5" stroke-width="1"/>
+<text x="1062.0" y="530" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="500" fill="#185FA5" text-anchor="middle">App 主线程</text>
+<circle cx="88" cy="538" r="19" fill="#E6F1FB" stroke="#185FA5" stroke-width="1.5"/>
+<text x="88" y="544" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="500" fill="#042C53" text-anchor="middle">5</text>
+<text x="122" y="534" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="500" fill="#2C2C2A" text-anchor="start">三大流程</text>
+<text x="122" y="556" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="400" fill="#5F5E5A" text-anchor="start">STEP 5</text>
+<path d="M88 562 L88.0 587.5" fill="none" stroke="#B5D4F4" stroke-width="1.5"/><polygon points="88.0,592.0 85.4,586.6 90.6,586.6" fill="#B5D4F4"/>
+<rect x="280" y="594" width="860" height="76" rx="10" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1"/>
+<text x="302" y="624" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="500" fill="#04342C" text-anchor="start">syncAndDrawFrame() → RenderThread 转 GPU 指令 → eglSwapBuffers() → queueBuffer()</text>
+<text x="302" y="650" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#5F5E5A" text-anchor="start">主线程随即释放，可与下一帧的 Input / Animation 并行</text>
+<rect x="1000" y="608" width="124" height="24" rx="12" fill="#FFFFFF" stroke="#0F6E56" stroke-width="1"/>
+<text x="1062.0" y="624" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="500" fill="#0F6E56" text-anchor="middle">RenderThread</text>
+<circle cx="88" cy="632" r="19" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.5"/>
+<text x="88" y="638" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="500" fill="#04342C" text-anchor="middle">6</text>
+<text x="122" y="628" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="500" fill="#2C2C2A" text-anchor="start">异步 GPU 渲染</text>
+<text x="122" y="650" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="400" fill="#5F5E5A" text-anchor="start">STEP 6</text>
+<path d="M88 656 L88.0 681.5" fill="none" stroke="#B5D4F4" stroke-width="1.5"/><polygon points="88.0,686.0 85.4,680.6 90.6,680.6" fill="#B5D4F4"/>
+<rect x="280" y="688" width="860" height="76" rx="10" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="1"/>
+<text x="302" y="718" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="500" fill="#2C2C2A" text-anchor="start">VSYNC-sf → SurfaceFlinger 合成所有 Layer（HWC）→ VSYNC-display → Display 刷新</text>
+<text x="302" y="744" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#5F5E5A" text-anchor="start">BufferQueue 生产者 / 消费者模型，Triple Buffering 三者并行</text>
+<rect x="1000" y="702" width="124" height="24" rx="12" fill="#FFFFFF" stroke="#5F5E5A" stroke-width="1"/>
+<text x="1062.0" y="718" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="500" fill="#5F5E5A" text-anchor="middle">SF / Display</text>
+<circle cx="88" cy="726" r="19" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="1.5"/>
+<text x="88" y="732" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="500" fill="#2C2C2A" text-anchor="middle">7</text>
+<text x="122" y="722" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="500" fill="#2C2C2A" text-anchor="start">合成与显示</text>
+<text x="122" y="744" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="400" fill="#5F5E5A" text-anchor="start">STEP 7</text>
+<text x="60" y="794" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#5F5E5A" text-anchor="start">VSYNC 同时驱动三条流水线：VSYNC-app（App 开始绘制）、VSYNC-sf（SurfaceFlinger 开始合成）、VSYNC-display（屏幕刷新上一帧）</text>
+</svg>

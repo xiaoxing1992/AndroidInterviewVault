@@ -70,13 +70,13 @@ public final class IoScheduler extends Scheduler {
 
 **性能对比数据：**
 
-| 维度 | Thread | Coroutine | RxJava |
-|------|--------|-----------|--------|
-| 创建开销 | ~1MB 栈 | ~几十字节 Continuation | Observable 对象链 |
-| 切换成本 | ~1-2μs（内核态） | ~100ns（用户态） | 依赖底层线程切换 |
-| 10万并发 | OOM | 正常运行 | 取决于线程池配置 |
-| 取消机制 | interrupt（不可靠） | Job.cancel（协作式） | dispose（链式取消） |
-| 异常处理 | try-catch / UncaughtExceptionHandler | CoroutineExceptionHandler | onError |
+| 维度    | Thread                               | Coroutine                 | RxJava         |
+| ----- | ------------------------------------ | ------------------------- | -------------- |
+| 创建开销  | ~1MB 栈                               | ~几十字节 Continuation        | Observable 对象链 |
+| 切换成本  | ~1-2μs（内核态）                          | ~100ns（用户态）               | 依赖底层线程切换       |
+| 10万并发 | OOM                                  | 正常运行                      | 取决于线程池配置       |
+| 取消机制  | interrupt（不可靠）                       | Job.cancel（协作式）           | dispose（链式取消）  |
+| 异常处理  | try-catch / UncaughtExceptionHandler | CoroutineExceptionHandler | onError        |
 
 ### 实战层（项目经验）
 

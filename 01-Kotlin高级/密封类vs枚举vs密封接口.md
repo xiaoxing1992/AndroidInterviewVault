@@ -55,13 +55,13 @@ data class ButtonClick(val id: String) : UiEvent, AnalyticsEvent
 
 ### 实战层
 
-| 场景 | 推荐 | 原因 |
-|------|------|------|
-| HTTP 方法 GET/POST/PUT | enum | 固定常量，无额外数据 |
-| 网络请求结果 | sealed class | Success 带数据，Error 带异常 |
-| UI 状态 | sealed class/interface | 各状态携带不同数据 |
-| 跨模块事件定义 | sealed interface | 一个事件可属于多个分类 |
-| 有限的配置选项 | enum | 可带属性但结构统一 |
+| 场景                   | 推荐                     | 原因                    |
+| -------------------- | ---------------------- | --------------------- |
+| HTTP 方法 GET/POST/PUT | enum                   | 固定常量，无额外数据            |
+| 网络请求结果               | sealed class           | Success 带数据，Error 带异常 |
+| UI 状态                | sealed class/interface | 各状态携带不同数据             |
+| 跨模块事件定义              | sealed interface       | 一个事件可属于多个分类           |
+| 有限的配置选项              | enum                   | 可带属性但结构统一             |
 
 **Android 实战模式：**
 ```kotlin

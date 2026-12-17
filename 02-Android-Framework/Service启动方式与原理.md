@@ -22,9 +22,21 @@ Service 有三种启动方式：startService（独立运行，通过 stopService
 
 | 方式                         | 生命周期特点                      | 通信方式           | 典型场景           |
 | -------------------------- | --------------------------- | -------------- | -------------- |
-| `startService()`           | 独立运行，调用方停了它还在               | Intent 传参（单向）  | 上传文件、播放音乐      |
+| `startService()`           | 生命周期独立于**启动它的组件**：Activity 销毁后仍在，直到 stopSelf()/stopService() | Intent 传参（单向）  | 上传文件、播放音乐      |
 | `bindService()`            | 绑定者全解绑后自动销毁                 | IBinder 接口（双向） | 需要与 Service 交互 |
 | `startForegroundService()` | 同 startService，但必须 5s 内显示通知 | Intent 传参      | 音乐播放、导航、录音     |
+
+> ⚠️ **「独立运行」≠ 独立线程，也 ≠ 独立进程**，只指生命周期与启动方**组件**解耦（官方原文：
+> "a lifecycle that's independent of the component that started it ... even if the component that started it is destroyed"）。
+> - **同进程**：Service 默认与调用方在同一个进程，`AOSP Service.java` 明确写着
+>   `A Service is not a separate process ... unless otherwise specified, it runs in the same process as the application`。
+>   只有 manifest 里声明 `android:process` 才是独立进程。
+> - **主线程**：`A Service is not a thread`，Service 默认跑主线程，耗时操作必须自己开线程，否则 ANR。
+> - **进程被杀就一起死**：崩溃、强退、系统回收进程时 Service 一起没；是否重建由 `onStartCommand()` 返回值决定。
+> - **Android 8.0+**：App 退后台进入 idle 后，系统会像调用了 `stopSelf()` 一样停掉后台 Service，
+>   所以「还在」最多保证到 idle 前那几分钟。长期后台任务要用前台服务或 WorkManager。
+>
+> 记忆：解耦的是**组件生命周期**，不是**进程存活**，更不是**线程**。
 
 ---
 
@@ -42,7 +54,7 @@ ActiveServices.startServiceLocked()
   Service 是否存在？
   ├─ 不存在 → RealStartServiceLocked()
   │           ├─ ApplicationThread.scheduleCreateService()  → onCreate()
-  │           └─ ApplicationThread.scheduleServiceAr4gs()    → onStartCommand()
+  │           └─ ApplicationThread.scheduleServiceArgs()    → onStartCommand()
   └─ 已存在 → scheduleServiceArgs()                         → onStartCommand()
 ```
 
@@ -55,9 +67,13 @@ public static final int START_STICKY = 1;
 // 系统杀掉后，自动重建，并重传最后的 Intent
 public static final int START_REDELIVER_INTENT = 3;
 
-// 系统杀掉后，不重建（默认）
+// 系统杀掉后，不重建
 public static final int START_NOT_STICKY = 2;
 ```
+
+> 注意：`Service` 基类 `onStartCommand()` 的**默认返回值是 `START_STICKY`**
+> （AOSP：`return mStartCompatibility ? START_STICKY_COMPATIBILITY : START_STICKY;`），
+> `START_NOT_STICKY` 必须自己显式 return。别把「不重建」当成默认行为。
 
 ```kotlin
 class UploadService : Service() {
@@ -76,33 +92,50 @@ class UploadService : Service() {
 **bindService 原理：**
 
 ```
-App 调用 bindService(intent, conn, flags)
+App 调用 bindService(intent, conn, BIND_AUTO_CREATE)
         ↓
 ContextImpl.bindServiceCommon()
         ↓
-  创建 ServiceConnection 的匿名内部类 IServiceConnection.Stub
-  （这就是客户端的 Binder 代理通道）
+LoadedApk.getServiceDispatcher(conn, context, handler, flags)
+  → 返回 InnerConnection extends IServiceConnection.Stub
+  （客户端侧的 Binder 回调句柄，按 Context + ServiceConnection 缓存复用）
         ↓
-AMS.bindService()
+ActivityManager.getService().bindServiceInstance(..., sd, flags)      ← Binder ①
+  （旧版本是 AMS.bindService()；sd 就是上面那个 Stub）
         ↓
-ActiveServices.bindServiceLocked()
+ActiveServices.bindServiceLocked()  → 建 ConnectionRecord / ServiceRecord
         ↓
-  Service 是否存在？
-  ├─ 不存在 → RealStartServiceLocked() → onCreate()
-  └─ 已存在
+  Service 是否已启动？
+  ├─ 否 → bringUpServiceLocked() → realStartServiceLocked()
+  │        → ApplicationThread.scheduleCreateService() → onCreate()     ← Binder ②
+  └─ 是 → 跳过创建
         ↓
-  ApplicationThread.scheduleBindService()
+ApplicationThread.scheduleBindService()
+  → ActivityThread.handleBindService()                                  ← Binder ③
         ↓
-  Service.onBind() 返回 IBinder
+Service.onBind(intent) 返回 IBinder    ← 只调一次；再次绑定走 onRebind()
         ↓
-  AMS.publishService()
+ActivityThread 调 ActivityManager.getService()
+  .publishService(token, intent, binder)                                 ← Binder ④
         ↓
-  IServiceConnection.connected(IBinder)    ← 回调到客户端
+AMS 查 ConnectionRecord
+  → IServiceConnection.connected(name, binder, dead)                    ← Binder ⑤
         ↓
-  ServiceConnection.onServiceConnected(ComponentName, IBinder)
+ServiceDispatcher 通过 Handler post 回主线程
+        ↓
+ServiceConnection.onServiceConnected(ComponentName, IBinder)
 ```
 
-核心：`onBind()` 返回的 IBinder 就是客户端与 Service 的通信桥梁。
+> 整条链路共 **5 次跨进程 Binder 调用**（①~⑤）。源码依据：
+> `ContextImpl.bindServiceCommon()` → `LoadedApk.getServiceDispatcher()` / `InnerConnection`
+> → `ActivityThread.handleBindService()` → `publishService()`（本机 SDK `sources/android-35`）。
+
+核心：**有两个方向相反的 Binder 对象，别搞混**：
+
+- `IServiceConnection.Stub`（`LoadedApk.ServiceDispatcher.InnerConnection`）：**客户端创建、交给 AMS**，
+  方向是 `system_server → 客户端`，只用于回调 `connected()`。
+- `onBind()` 返回的 IBinder：**Service 创建、经 AMS `publishService()` 发布**，
+  方向是 `客户端 → Service`。绑定成功后的业务调用全走它，**不再经过 AMS**。
 
 ```kotlin
 // ---- Service 端 ----
@@ -120,6 +153,9 @@ class MusicService : Service() {
 }
 
 // ---- Client 端 ----
+// ⚠️ 下面直接 `(binder as MusicService.MusicBinder)` 强转只在【同进程】时成立
+// （未声明 android:process，Binder 同进程传递会返回原始对象）。
+// 跨进程必须走 AIDL：`IMusicService.Stub.asInterface(binder)`，否则 ClassCastException。
 class MusicActivity : AppCompatActivity() {
     private var musicService: MusicService? = null
 
@@ -160,7 +196,7 @@ startForegroundService()
   但在 onCreate / onStartCommand 中 5 秒内必须调用：
   startForeground(notificationId, notification)
         ↓
-  否则 → ANR → 系统杀掉应用
+  否则 → 系统停止该 Service 并报 ANR（不一定杀掉整个应用）
 ```
 
 ```kotlin
@@ -361,15 +397,40 @@ startService:                    bindService:
 
 ```
 后台应用限制：
-1. 不能 startService → 必须用 startForegroundService
-2. 后台执行时间限制 1 分钟
+1. 进入 idle 后不能 startService → 抛异常（见下），必须用 startForegroundService
+2. App 退后台仍有几分钟宽限期；进入 idle 后系统像调用 stopSelf() 一样停掉已有后台服务
 3. Doze 模式下 CPU/网络受限
 
 应对方案：
-├─ 用户感知任务 → startForegroundService + 通知
+├─ 用户感知任务 → startForegroundService + 通知（5s 内 startForeground）
 ├─ 可延迟任务 → WorkManager
 └─ 周期任务 → WorkManager.PeriodicWorkRequest
 ```
+
+**后台调用 `startService()` 到底报什么错：**
+
+| 系统版本 | 抛出的异常 | 说明 |
+|---|---|---|
+| API 26–30 | `java.lang.IllegalStateException` | 典型消息：`Not allowed to start service Intent { cmp=xxx/.MyService }: app is in background uid UidRecord{...}` |
+| API 31+ | `android.app.BackgroundServiceStartNotAllowedException` | 继承 `ServiceStartNotAllowedException` → `IllegalStateException`，所以 `catch (IllegalStateException)` 仍接得住 |
+| API 31+ 后台 `startForegroundService()` 被拒 | `ForegroundServiceStartNotAllowedException` | Android 12 起后台启动前台服务也受限 |
+
+```java
+// ContextImpl.startServiceCommon() —— AMS 不直接抛异常，而是返回哨兵 ComponentName
+if (cn.getPackageName().equals("!"))  throw new SecurityException("without permission ...");
+if (cn.getPackageName().equals("!!")) throw new SecurityException("Unable to start ...");
+if (cn.getPackageName().equals("?"))  // ← 后台限制走这里，className 就是原因字符串
+    throw new IllegalStateException("Not allowed to start service " + service + ": " + cn.getClassName());
+// API 31+ 改为 ServiceStartNotAllowedException.newInstance(requireForeground, msg)
+```
+
+- **同步抛在调用方进程**（不是 AMS 崩、不是 ANR、不是 `SecurityException`），`try/catch` 能接住；
+  不 catch 就闪退，常见于开机自启广播 / `Application.onCreate()` 里调 `startService()`。
+- **触发条件**（不是"一退后台就报错"）：`targetSdk >= 26` + App 已进入 **idle** + 不在临时白名单
+  （高优先级 FCM、短信广播、通知 `PendingIntent`、`VpnService`）。用户也可在设置里对低 targetSdk 应用手动启用限制。
+- **`bindService()` 完全不受此限制**（官方明确说明），前台时（有可见 Activity / 已有前台服务）也照常可用。
+- 易混淆：`startForegroundService()` 后 5s 内没调 `startForeground()` **不是**这个异常，
+  而是 ANR：`Context.startForegroundService() did not then call Service.startForeground()`。
 
 **Service 线程模型：**
 
@@ -391,6 +452,9 @@ Service 运行在主线程！
 | Service 里能弹 Toast 吗？ | 能，因为 Service 在主线程，有 Looper |
 | unbindService 忘记调用会怎样？ | ServiceConnection 泄漏，Service 不会销毁 |
 | onServiceDisconnected 什么时候调用？ | 进程被杀或 crash 时调用，正常 unbindService 不会触发 |
+| `onBind()` 会调用几次？ | 只调一次。Service 存活期间多个客户端绑定共用同一个 IBinder（AMS 缓存并直接 publish） |
+| `onRebind()` 什么时候触发？ | 所有客户端解绑后 `onUnbind()` 返回 `true`，再次绑定时走 `onRebind()`，**不再调 `onBind()`、也不重新 publishService**（`ActivityThread.handleBindService()` 里 `data.rebind` 分支） |
+| 业务调用还经过 AMS 吗？ | 不经过。AMS 只在建立连接时做中介，`onServiceConnected()` 之后客户端直接通过 IBinder 调 Service |
 
 ### 延伸问题
 

@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="980" viewBox="0 0 1200 980">
+<title>同一个 key，为什么取出的值不一样</title>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="55%" stop-color="#F8FAFC"/><stop offset="100%" stop-color="#EEF2F9"/></linearGradient>
+<linearGradient id="accent" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#7C3AED"/><stop offset="55%" stop-color="#4F46E5"/><stop offset="100%" stop-color="#0EA5E9"/></linearGradient>
+<filter id="sh" x="-20%" y="-25%" width="140%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="7" flood-color="#0F172A" flood-opacity="0.09"/></filter>
+<filter id="sh2" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.18"/></filter>
+<pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.1" fill="#CBD5E1" opacity="0.42"/></pattern>
+</defs>
+<rect width="1200" height="980" fill="url(#bg)"/>
+<rect width="1200" height="980" fill="url(#dots)"/>
+<rect x="0" y="0" width="1200" height="5" fill="url(#accent)"/>
+<text x="1144" y="98" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="56" font-weight="700" fill="#DCE5F1" text-anchor="end">05</text>
+<rect x="56" y="30" width="296" height="26" rx="13" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1"/>
+<text x="68" y="48" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#4338CA" text-anchor="start">COMMON KEY · 概念澄清</text>
+<rect x="56" y="76" width="5" height="34" rx="2" fill="url(#accent)" stroke="url(#accent)" stroke-width="0"/>
+<text x="74" y="100" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="29" font-weight="600" fill="#0F172A" text-anchor="start">同一个 key，为什么取出的值不一样</text>
+<text x="76" y="126" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="400" fill="#64748B" text-anchor="start">key 决定「取哪个变量」，currentThread() 决定「取哪个线程的 Map」——两者合起来才是完整地址</text>
+<path d="M56 146 L1144 146" fill="none" stroke="#DCE5F1" stroke-width="1"/>
+<rect x="56" y="170" width="524" height="230" rx="14" fill="#FFF1F2" stroke="#E11D48" stroke-width="1" filter="url(#sh)"/>
+<rect x="56" y="186" width="4" height="198" rx="2" fill="#E11D48" stroke="#E11D48" stroke-width="0"/>
+<text x="78" y="200" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="700" fill="#9F1239" text-anchor="start">❌ 你以为的模型：Map 挂在 ThreadLocal 上</text>
+<rect x="76" y="214" width="484" height="34" rx="8" fill="#FFFFFF" stroke="#E11D48" stroke-width="1"/>
+<text x="88" y="236" font-family="Menlo, Monaco, monospace" font-size="12.5" font-weight="600" fill="#0F172A" text-anchor="start">tl.map.get(currentThread())</text>
+<rect x="76" y="260" width="484" height="28" rx="7" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+<text x="90" y="279" font-family="Menlo, Monaco, monospace" font-size="12" font-weight="400" fill="#0F172A" text-anchor="start">Thread A   →   Looper_A</text>
+<rect x="76" y="294" width="484" height="28" rx="7" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+<text x="90" y="313" font-family="Menlo, Monaco, monospace" font-size="12" font-weight="400" fill="#0F172A" text-anchor="start">Thread B   →   Looper_B</text>
+<rect x="76" y="328" width="484" height="28" rx="7" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+<text x="90" y="347" font-family="Menlo, Monaco, monospace" font-size="12" font-weight="400" fill="#0F172A" text-anchor="start">Thread C   →   null</text>
+<text x="78" y="386" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="600" fill="#9F1239" text-anchor="start">一张表、key 是线程 → 才有「同一个 key 只能取一个值」的矛盾</text>
+<rect x="620" y="170" width="524" height="230" rx="14" fill="#F0FDFA" stroke="#0D9488" stroke-width="1" filter="url(#sh)"/>
+<rect x="620" y="186" width="4" height="198" rx="2" fill="#0D9488" stroke="#0D9488" stroke-width="0"/>
+<text x="642" y="200" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="700" fill="#134E4A" text-anchor="start">✅ 源码里的模型：Map 挂在 Thread 上</text>
+<rect x="640" y="214" width="484" height="34" rx="8" fill="#FFFFFF" stroke="#0D9488" stroke-width="1"/>
+<text x="652" y="236" font-family="Menlo, Monaco, monospace" font-size="12.5" font-weight="600" fill="#0F172A" text-anchor="start">currentThread().map.get(tl)</text>
+<rect x="640" y="260" width="484" height="28" rx="7" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+<text x="654" y="279" font-family="Menlo, Monaco, monospace" font-size="12" font-weight="400" fill="#0F172A" text-anchor="start">Thread A 的 Map  [sTL → Looper_A]</text>
+<rect x="640" y="294" width="484" height="28" rx="7" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+<text x="654" y="313" font-family="Menlo, Monaco, monospace" font-size="12" font-weight="400" fill="#0F172A" text-anchor="start">Thread B 的 Map  [sTL → Looper_B]</text>
+<rect x="640" y="328" width="484" height="28" rx="7" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+<text x="654" y="347" font-family="Menlo, Monaco, monospace" font-size="12" font-weight="400" fill="#0F172A" text-anchor="start">Thread C 的 Map  [sTL → null]</text>
+<text x="642" y="386" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="600" fill="#134E4A" text-anchor="start">N 张表、key 是 tl 本身 → 同一把 key 出现在每张表里</text>
+<path d="M56 420 L1144 420" fill="none" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="56" y="450" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="600" fill="#0F172A" text-anchor="start">get() 的真实三步：先选表，再用 key 查</text>
+<rect x="370" y="434" width="148" height="24" rx="12" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1"/>
+<text x="444.0" y="450" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#7C3AED" text-anchor="middle">ThreadLocal.java</text>
+<rect x="56" y="466" width="344" height="96" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" filter="url(#sh)"/>
+<rect x="56" y="482" width="4" height="64" rx="2" fill="#2563EB" stroke="#2563EB" stroke-width="0"/>
+<circle cx="84" cy="490" r="13" fill="#2563EB" filter="url(#sh2)"/>
+<text x="84" y="495" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">①</text>
+<text x="106" y="494" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="600" fill="#0F172A" text-anchor="start">拿到当前线程</text>
+<rect x="72" y="504" width="312" height="30" rx="8" fill="#F1F5F9" stroke="#E2E8F0" stroke-width="1"/>
+<text x="82" y="524" font-family="Menlo, Monaco, monospace" font-size="11.5" font-weight="400" fill="#0F172A" text-anchor="start">Thread t = currentThread()</text>
+<text x="74" y="552" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="400" fill="#64748B" text-anchor="start">决定打开哪个柜子</text>
+<path d="M404 514 L419.1 514.0" fill="none" stroke="#94A3B8" stroke-width="1.6"/><polygon points="424.0,514.0 417.7,517.0 417.7,511.0" fill="#94A3B8"/>
+<rect x="428" y="466" width="344" height="96" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" filter="url(#sh)"/>
+<rect x="428" y="482" width="4" height="64" rx="2" fill="#0D9488" stroke="#0D9488" stroke-width="0"/>
+<circle cx="456" cy="490" r="13" fill="#0D9488" filter="url(#sh2)"/>
+<text x="456" y="495" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">②</text>
+<text x="478" y="494" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="600" fill="#0F172A" text-anchor="start">取出它的 Map</text>
+<rect x="444" y="504" width="312" height="30" rx="8" fill="#F1F5F9" stroke="#E2E8F0" stroke-width="1"/>
+<text x="454" y="524" font-family="Menlo, Monaco, monospace" font-size="11.5" font-weight="400" fill="#0F172A" text-anchor="start">ThreadLocalMap map = getMap(t)</text>
+<text x="446" y="552" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="400" fill="#64748B" text-anchor="start">拿到这个线程自己的表</text>
+<path d="M776 514 L791.1 514.0" fill="none" stroke="#94A3B8" stroke-width="1.6"/><polygon points="796.0,514.0 789.7,517.0 789.7,511.0" fill="#94A3B8"/>
+<rect x="800" y="466" width="344" height="96" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" filter="url(#sh)"/>
+<rect x="800" y="482" width="4" height="64" rx="2" fill="#7C3AED" stroke="#7C3AED" stroke-width="0"/>
+<circle cx="828" cy="490" r="13" fill="#7C3AED" filter="url(#sh2)"/>
+<text x="828" y="495" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">③</text>
+<text x="850" y="494" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="600" fill="#0F172A" text-anchor="start">用 this 作 key 查</text>
+<rect x="816" y="504" width="312" height="30" rx="8" fill="#F1F5F9" stroke="#E2E8F0" stroke-width="1"/>
+<text x="826" y="524" font-family="Menlo, Monaco, monospace" font-size="11.5" font-weight="400" fill="#0F172A" text-anchor="start">Entry e = map.getEntry(this)</text>
+<text x="818" y="552" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="400" fill="#64748B" text-anchor="start">用同一把 key 找格子</text>
+<text x="56" y="604" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="600" fill="#0F172A" text-anchor="start">更衣柜类比：标签只有一款，柜子却一人一个</text>
+<rect x="56" y="624" width="344" height="150" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" filter="url(#sh)"/>
+<rect x="56" y="640" width="4" height="118" rx="2" fill="#2563EB" stroke="#2563EB" stroke-width="0"/>
+<text x="76" y="652" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="600" fill="#0F172A" text-anchor="start">员工 A 的柜子</text>
+<text x="76" y="672" font-family="Menlo, Monaco, monospace" font-size="11.5" font-weight="400" fill="#64748B" text-anchor="start">Thread A · 主线程</text>
+<rect x="74" y="686" width="308" height="32" rx="8" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1"/>
+<text x="228" y="707" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="600" fill="#4C1D95" text-anchor="middle">标签：sThreadLocal（同一款）</text>
+<rect x="74" y="728" width="308" height="32" rx="8" fill="#FFFFFF" stroke="#2563EB" stroke-width="1"/>
+<text x="228" y="749" font-family="Menlo, Monaco, monospace" font-size="12.5" font-weight="500" fill="#0F172A" text-anchor="middle">里面：Looper_main</text>
+<rect x="428" y="624" width="344" height="150" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" filter="url(#sh)"/>
+<rect x="428" y="640" width="4" height="118" rx="2" fill="#0D9488" stroke="#0D9488" stroke-width="0"/>
+<text x="448" y="652" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="600" fill="#0F172A" text-anchor="start">员工 B 的柜子</text>
+<text x="448" y="672" font-family="Menlo, Monaco, monospace" font-size="11.5" font-weight="400" fill="#64748B" text-anchor="start">Thread B · 子线程</text>
+<rect x="446" y="686" width="308" height="32" rx="8" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1"/>
+<text x="600" y="707" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="600" fill="#4C1D95" text-anchor="middle">标签：sThreadLocal（同一款）</text>
+<rect x="446" y="728" width="308" height="32" rx="8" fill="#FFFFFF" stroke="#0D9488" stroke-width="1"/>
+<text x="600" y="749" font-family="Menlo, Monaco, monospace" font-size="12.5" font-weight="500" fill="#0F172A" text-anchor="middle">里面：Looper_child</text>
+<rect x="800" y="624" width="344" height="150" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" filter="url(#sh)"/>
+<rect x="800" y="640" width="4" height="118" rx="2" fill="#D97706" stroke="#D97706" stroke-width="0"/>
+<text x="820" y="652" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="600" fill="#0F172A" text-anchor="start">员工 C 的柜子</text>
+<text x="820" y="672" font-family="Menlo, Monaco, monospace" font-size="11.5" font-weight="400" fill="#64748B" text-anchor="start">Thread C · 普通子线程</text>
+<rect x="818" y="686" width="308" height="32" rx="8" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1"/>
+<text x="972" y="707" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="600" fill="#4C1D95" text-anchor="middle">标签：sThreadLocal（同一款）</text>
+<rect x="818" y="728" width="308" height="32" rx="8" fill="#FFFFFF" stroke="#D97706" stroke-width="1"/>
+<text x="972" y="749" font-family="Menlo, Monaco, monospace" font-size="12.5" font-weight="500" fill="#0F172A" text-anchor="middle">里面：null / 无值</text>
+<text x="56" y="800" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#64748B" text-anchor="start">key 只负责区分「哪个变量」，currentThread() 才负责区分「哪个线程」；两者合起来才是完整地址。</text>
+<rect x="56" y="818" width="524" height="66" rx="12" fill="#FFFBEB" stroke="#D97706" stroke-width="1" filter="url(#sh)"/>
+<rect x="56" y="834" width="4" height="34" rx="2" fill="#D97706" stroke="#D97706" stroke-width="0"/>
+<text x="76" y="842" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#78350F" text-anchor="start">为什么必须 static final？</text>
+<text x="76" y="866" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#0F172A" text-anchor="start">换一个 ThreadLocal 对象 = 换了标签，就取不到原来的值</text>
+<rect x="620" y="818" width="524" height="66" rx="12" fill="#EFF6FF" stroke="#2563EB" stroke-width="1" filter="url(#sh)"/>
+<rect x="620" y="834" width="4" height="34" rx="2" fill="#2563EB" stroke="#2563EB" stroke-width="0"/>
+<text x="640" y="842" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#1E3A8A" text-anchor="start">同一线程有两个 ThreadLocal？</text>
+<text x="640" y="866" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#0F172A" text-anchor="start">Looper 格 / Choreographer 格靠 hash 落在不同 slot</text>
+<rect x="56" y="918" width="1088" height="40" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" filter="url(#sh)"/>
+<circle cx="80" cy="938" r="10" fill="#7C3AED"/>
+<text x="80" y="942" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">✓</text>
+<text x="100" y="943" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="500" fill="#0F172A" text-anchor="start">记住：Thread 决定柜子，ThreadLocal 决定格子；同一个 key 在每个柜子里各有一格。</text>
+</svg>

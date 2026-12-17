@@ -68,22 +68,22 @@ PMS 负责 APK 的安装、卸载、信息查询、权限管理。安装流程�
 </packages>
 ```
 
-**PMS 启动扫描过程：**
-```java
-// SystemServer 启动时
-PackageManagerService.main() {
-    // 1. 扫描系统应用
-    scanDirLI(Environment.getRootDirectory() + "/app");     // /system/app
-    scanDirLI(Environment.getRootDirectory() + "/priv-app"); // /system/priv-app
-    
-    // 2. 扫描用户安装应用
-    scanDirLI(dataDir + "/app");  // /data/app
-    
-    // 3. 对比 packages.xml，处理升级/卸载
-    // 4. 更新权限
-    updatePermissionsLocked();
-}
+**PMS 启动扫描过程（概览）：**
+
+```text
+SystemServer.startBootstrapServices()
+  → Installer 先启动（installd，dexopt/数据目录都靠它）
+  → PackageManagerService.main()
+      → 构造函数分阶段扫描（Android 11+：SCAN_INITIAL → SCAN_FINALIZE 共 11 阶段）
+        · 逐目录扫描 /system/priv-app、/system/app、/vendor、/product、/data/app
+        · 解析 Manifest → 注册进 ComponentResolver
+        · 对比 packages.xml 处理升级/卸载，prepareAppData
+      → ServiceManager.addService("package", m)
+  → startOtherServices() 里 PMS.systemReady()（早于 AMS）
 ```
+
+> 详细的分阶段扫描、Watchdog 暂停、ParsingPackageUtils 变化见 [[PMS启动流程]]。
+> 注意：老资料里的 `scanDirLI()` 写法已过时，Android 10+ 改为 `scanDirTracedLI()`，且扫描逻辑从 `main()` 挪进了构造函数的阶段循环。
 
 **Intent 解析机制：**
 - PMS 维护 `ActivityIntentResolver`、`ServiceIntentResolver` 等
@@ -100,6 +100,9 @@ PackageManagerService.main() {
 
 ### 延伸问题
 
+- [[PMS启动流程]] — 启动/扫描全流程
+- [[PMS权限管理机制]] — 权限存储与授予
+- [[PMS包解析与Intent匹配]] — 解析结构与查询索引
 - [[APK签名机制-V1-V2-V3]]
 - [[热修复原理-类加载与底层替换]]
 - [[多渠道打包方案]]

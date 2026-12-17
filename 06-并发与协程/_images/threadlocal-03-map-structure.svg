@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="920" viewBox="0 0 1200 920">
+<title>ThreadLocalMap 长什么样</title>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="55%" stop-color="#F8FAFC"/><stop offset="100%" stop-color="#EEF2F9"/></linearGradient>
+<linearGradient id="accent" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#7C3AED"/><stop offset="55%" stop-color="#4F46E5"/><stop offset="100%" stop-color="#0EA5E9"/></linearGradient>
+<filter id="sh" x="-20%" y="-25%" width="140%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="7" flood-color="#0F172A" flood-opacity="0.09"/></filter>
+<filter id="sh2" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.18"/></filter>
+<pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.1" fill="#CBD5E1" opacity="0.42"/></pattern>
+</defs>
+<rect width="1200" height="920" fill="url(#bg)"/>
+<rect width="1200" height="920" fill="url(#dots)"/>
+<rect x="0" y="0" width="1200" height="5" fill="url(#accent)"/>
+<text x="1144" y="98" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="56" font-weight="700" fill="#DCE5F1" text-anchor="end">03</text>
+<rect x="56" y="30" width="296" height="26" rx="13" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1"/>
+<text x="68" y="48" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#4338CA" text-anchor="start">DATA STRUCTURE · 内部结构</text>
+<rect x="56" y="76" width="5" height="34" rx="2" fill="url(#accent)" stroke="url(#accent)" stroke-width="0"/>
+<text x="74" y="100" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="29" font-weight="600" fill="#0F172A" text-anchor="start">ThreadLocalMap 长什么样</text>
+<text x="76" y="126" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="400" fill="#64748B" text-anchor="start">数组 + 开放地址线性探测，不是 HashMap；Entry 的 key 是弱引用，value 是强引用</text>
+<path d="M56 146 L1144 146" fill="none" stroke="#DCE5F1" stroke-width="1"/>
+<text x="56" y="178" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="600" fill="#0F172A" text-anchor="start">Entry[] table · INITIAL_CAPACITY = 16（必须是 2 的幂）</text>
+<rect x="520" y="162" width="176" height="24" rx="12" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1"/>
+<text x="608.0" y="178" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#7C3AED" text-anchor="middle">i = hash &amp; (len - 1)</text>
+<rect x="56" y="200" width="124" height="92" rx="10" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+<text x="118" y="222" font-family="Menlo, Monaco, monospace" font-size="10.5" font-weight="600" fill="#94A3B8" text-anchor="middle">slot 0</text>
+<text x="118" y="258" font-family="Menlo, Monaco, monospace" font-size="12" font-weight="400" fill="#94A3B8" text-anchor="middle">null</text>
+<rect x="192" y="200" width="124" height="92" rx="10" fill="#FFFFFF" stroke="#2563EB" stroke-width="1" filter="url(#sh)"/>
+<text x="254" y="222" font-family="Menlo, Monaco, monospace" font-size="10.5" font-weight="600" fill="#94A3B8" text-anchor="middle">slot 1</text>
+<text x="254" y="246" font-family="Menlo, Monaco, monospace" font-size="11.5" font-weight="700" fill="#2563EB" text-anchor="middle">TL#1</text>
+<text x="254" y="268" font-family="Menlo, Monaco, monospace" font-size="10.5" font-weight="400" fill="#0F172A" text-anchor="middle">value = objA</text>
+<rect x="328" y="200" width="124" height="92" rx="10" fill="#FFFFFF" stroke="#0D9488" stroke-width="1" filter="url(#sh)"/>
+<text x="390" y="222" font-family="Menlo, Monaco, monospace" font-size="10.5" font-weight="600" fill="#94A3B8" text-anchor="middle">slot 2</text>
+<text x="390" y="246" font-family="Menlo, Monaco, monospace" font-size="11.5" font-weight="700" fill="#0D9488" text-anchor="middle">TL#2</text>
+<text x="390" y="268" font-family="Menlo, Monaco, monospace" font-size="10.5" font-weight="400" fill="#0F172A" text-anchor="middle">value = objB</text>
+<rect x="464" y="200" width="124" height="92" rx="10" fill="#FFFFFF" stroke="#E11D48" stroke-width="1" stroke-dasharray="4 3" filter="url(#sh)"/>
+<text x="526" y="222" font-family="Menlo, Monaco, monospace" font-size="10.5" font-weight="600" fill="#94A3B8" text-anchor="middle">slot 3</text>
+<text x="526" y="246" font-family="Menlo, Monaco, monospace" font-size="11.5" font-weight="700" fill="#E11D48" text-anchor="middle">key = null</text>
+<text x="526" y="268" font-family="Menlo, Monaco, monospace" font-size="10.5" font-weight="400" fill="#0F172A" text-anchor="middle">value = BigObject</text>
+<rect x="600" y="200" width="124" height="92" rx="10" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+<text x="662" y="222" font-family="Menlo, Monaco, monospace" font-size="10.5" font-weight="600" fill="#94A3B8" text-anchor="middle">slot 4</text>
+<text x="662" y="258" font-family="Menlo, Monaco, monospace" font-size="12" font-weight="400" fill="#94A3B8" text-anchor="middle">null</text>
+<rect x="736" y="200" width="124" height="92" rx="10" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+<text x="798" y="222" font-family="Menlo, Monaco, monospace" font-size="10.5" font-weight="600" fill="#94A3B8" text-anchor="middle">slot 5</text>
+<text x="798" y="258" font-family="Menlo, Monaco, monospace" font-size="12" font-weight="400" fill="#94A3B8" text-anchor="middle">null</text>
+<rect x="872" y="200" width="124" height="92" rx="10" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1" filter="url(#sh)"/>
+<text x="934" y="222" font-family="Menlo, Monaco, monospace" font-size="10.5" font-weight="600" fill="#94A3B8" text-anchor="middle">slot 6</text>
+<text x="934" y="246" font-family="Menlo, Monaco, monospace" font-size="11.5" font-weight="700" fill="#7C3AED" text-anchor="middle">TL#4</text>
+<text x="934" y="268" font-family="Menlo, Monaco, monospace" font-size="10.5" font-weight="400" fill="#0F172A" text-anchor="middle">value = objC</text>
+<rect x="1008" y="200" width="124" height="92" rx="10" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1070" y="222" font-family="Menlo, Monaco, monospace" font-size="10.5" font-weight="600" fill="#94A3B8" text-anchor="middle">slot 7</text>
+<text x="1070" y="258" font-family="Menlo, Monaco, monospace" font-size="12" font-weight="400" fill="#94A3B8" text-anchor="middle">null</text>
+<path d="M192 300 L323.1 300.0" fill="none" stroke="#0D9488" stroke-width="1.6"/><polygon points="328.0,300.0 321.7,303.0 321.7,297.0" fill="#0D9488"/>
+<text x="200" y="322" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="400" fill="#0D9488" text-anchor="start">哈希冲突 → nextIndex(i, len) 环形探测下一个空位</text>
+<text x="600" y="322" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="400" fill="#E11D48" text-anchor="start">key 被 GC 后变 null → stale entry（虚线框）</text>
+<path d="M56 342 L1144 342" fill="none" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="4 4"/>
+<rect x="56" y="364" width="632" height="256" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" filter="url(#sh)"/>
+<rect x="56" y="380" width="4" height="224" rx="2" fill="#2563EB" stroke="#2563EB" stroke-width="0"/>
+<text x="78" y="396" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="600" fill="#0F172A" text-anchor="start">为什么不用 HashMap？</text>
+<text x="78" y="424" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#94A3B8" text-anchor="start">维度</text>
+<text x="220" y="424" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#2563EB" text-anchor="start">ThreadLocalMap</text>
+<text x="450" y="424" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#94A3B8" text-anchor="start">HashMap</text>
+<path d="M78 434 L668 434" fill="none" stroke="#E2E8F0" stroke-width="1"/>
+<text x="78" y="458" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#64748B" text-anchor="start">冲突解决</text>
+<text x="220" y="458" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="500" fill="#0F172A" text-anchor="start">开放地址 / 线性探测</text>
+<text x="450" y="458" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#64748B" text-anchor="start">链表 → 红黑树</text>
+<path d="M78 470 L668 470" fill="none" stroke="#EEF2F7" stroke-width="1"/>
+<text x="78" y="494" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#64748B" text-anchor="start">key</text>
+<text x="220" y="494" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="500" fill="#0F172A" text-anchor="start">固定 ThreadLocal，弱引用</text>
+<text x="450" y="494" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#64748B" text-anchor="start">任意对象，强引用</text>
+<path d="M78 506 L668 506" fill="none" stroke="#EEF2F7" stroke-width="1"/>
+<text x="78" y="530" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#64748B" text-anchor="start">hash</text>
+<text x="220" y="530" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="500" fill="#0F172A" text-anchor="start">实例创建时自增分配</text>
+<text x="450" y="530" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#64748B" text-anchor="start">key.hashCode() 再扰动</text>
+<path d="M78 542 L668 542" fill="none" stroke="#EEF2F7" stroke-width="1"/>
+<text x="78" y="566" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#64748B" text-anchor="start">扩容</text>
+<text x="220" y="566" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="500" fill="#0F172A" text-anchor="start">rehash 先清陈旧项再 resize</text>
+<text x="450" y="566" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#64748B" text-anchor="start">超 0.75 直接翻倍</text>
+<rect x="712" y="364" width="432" height="256" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" filter="url(#sh)"/>
+<rect x="712" y="380" width="4" height="224" rx="2" fill="#7C3AED" stroke="#7C3AED" stroke-width="0"/>
+<text x="734" y="396" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="600" fill="#0F172A" text-anchor="start">源码常量</text>
+<rect x="734" y="420" width="388" height="36" rx="8" fill="#F5F3FF" stroke="#F5F3FF" stroke-width="0"/>
+<text x="746" y="443" font-family="Menlo, Monaco, monospace" font-size="11.5" font-weight="600" fill="#4C1D95" text-anchor="start">INITIAL_CAPACITY</text>
+<text x="1110" y="443" font-family="Menlo, Monaco, monospace" font-size="11.5" font-weight="400" fill="#0F172A" text-anchor="end">16</text>
+<rect x="734" y="462" width="388" height="36" rx="8" fill="#F5F3FF" stroke="#F5F3FF" stroke-width="0"/>
+<text x="746" y="485" font-family="Menlo, Monaco, monospace" font-size="11.5" font-weight="600" fill="#4C1D95" text-anchor="start">threshold</text>
+<text x="1110" y="485" font-family="Menlo, Monaco, monospace" font-size="11.5" font-weight="400" fill="#0F172A" text-anchor="end">len * 2 / 3</text>
+<rect x="734" y="504" width="388" height="36" rx="8" fill="#F5F3FF" stroke="#F5F3FF" stroke-width="0"/>
+<text x="746" y="527" font-family="Menlo, Monaco, monospace" font-size="11.5" font-weight="600" fill="#4C1D95" text-anchor="start">HASH_INCREMENT</text>
+<text x="1110" y="527" font-family="Menlo, Monaco, monospace" font-size="11.5" font-weight="400" fill="#0F172A" text-anchor="end">0x61c88647</text>
+<rect x="734" y="546" width="388" height="36" rx="8" fill="#F5F3FF" stroke="#F5F3FF" stroke-width="0"/>
+<text x="746" y="569" font-family="Menlo, Monaco, monospace" font-size="11.5" font-weight="600" fill="#4C1D95" text-anchor="start">Entry 基类</text>
+<text x="1110" y="569" font-family="Menlo, Monaco, monospace" font-size="11.5" font-weight="400" fill="#0F172A" text-anchor="end">WeakReference&lt;TL&lt;?&gt;&gt;</text>
+<text x="734" y="602" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="400" fill="#64748B" text-anchor="start">0x61c88647 ≈ 2³²/φ：黄金比例散列，让连续 hash 在 2ⁿ 表里分布均匀</text>
+<text x="56" y="650" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="600" fill="#0F172A" text-anchor="start">惰性清理：只有 get / set / remove / rehash 才会顺手清掉陈旧 Entry</text>
+<rect x="56" y="670" width="250" height="60" rx="12" fill="#FFF1F2" stroke="#E11D48" stroke-width="1" filter="url(#sh)"/>
+<rect x="56" y="686" width="4" height="28" rx="2" fill="#E11D48" stroke="#E11D48" stroke-width="0"/>
+<text x="181" y="707" font-family="Menlo, Monaco, monospace" font-size="12.5" font-weight="600" fill="#0F172A" text-anchor="middle">getEntryAfterMiss</text>
+<path d="M310 700 L325.1 700.0" fill="none" stroke="#94A3B8" stroke-width="1.6"/><polygon points="330.0,700.0 323.7,703.0 323.7,697.0" fill="#94A3B8"/>
+<rect x="334" y="670" width="250" height="60" rx="12" fill="#FFF1F2" stroke="#E11D48" stroke-width="1" filter="url(#sh)"/>
+<rect x="334" y="686" width="4" height="28" rx="2" fill="#E11D48" stroke="#E11D48" stroke-width="0"/>
+<text x="459" y="707" font-family="Menlo, Monaco, monospace" font-size="12.5" font-weight="600" fill="#0F172A" text-anchor="middle">expungeStaleEntry</text>
+<path d="M588 700 L603.1 700.0" fill="none" stroke="#94A3B8" stroke-width="1.6"/><polygon points="608.0,700.0 601.7,703.0 601.7,697.0" fill="#94A3B8"/>
+<rect x="612" y="670" width="250" height="60" rx="12" fill="#FFFBEB" stroke="#D97706" stroke-width="1" filter="url(#sh)"/>
+<rect x="612" y="686" width="4" height="28" rx="2" fill="#D97706" stroke="#D97706" stroke-width="0"/>
+<text x="737" y="707" font-family="Menlo, Monaco, monospace" font-size="12.5" font-weight="600" fill="#0F172A" text-anchor="middle">e.value = null</text>
+<path d="M866 700 L881.1 700.0" fill="none" stroke="#94A3B8" stroke-width="1.6"/><polygon points="886.0,700.0 879.7,703.0 879.7,697.0" fill="#94A3B8"/>
+<rect x="890" y="670" width="250" height="60" rx="12" fill="#F0FDFA" stroke="#0D9488" stroke-width="1" filter="url(#sh)"/>
+<rect x="890" y="686" width="4" height="28" rx="2" fill="#0D9488" stroke="#0D9488" stroke-width="0"/>
+<text x="1015" y="707" font-family="Menlo, Monaco, monospace" font-size="12.5" font-weight="600" fill="#0F172A" text-anchor="middle">后续 Entry 重新散列</text>
+<rect x="56" y="752" width="1088" height="84" rx="12" fill="#FFF1F2" stroke="#E11D48" stroke-width="1" filter="url(#sh)"/>
+<rect x="56" y="768" width="4" height="52" rx="2" fill="#E11D48" stroke="#E11D48" stroke-width="0"/>
+<text x="78" y="782" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#9F1239" text-anchor="start">关键</text>
+<text x="130" y="782" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#0F172A" text-anchor="start">真正断开 value 强引用的是 expungeStaleEntry() 里的 tab[staleSlot].value = null；</text>
+<text x="130" y="810" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#0F172A" text-anchor="start">如果之后再也没有人调用这个 ThreadLocal 的任何方法，这段清理逻辑就永远不会被触发。</text>
+<rect x="56" y="858" width="1088" height="40" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" filter="url(#sh)"/>
+<circle cx="80" cy="878" r="10" fill="#7C3AED"/>
+<text x="80" y="882" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">✓</text>
+<text x="100" y="883" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="500" fill="#0F172A" text-anchor="start">弱引用保护的是 ThreadLocal 对象本身；value 必须是强引用，否则业务还在用就可能被 GC 掉。</text>
+</svg>

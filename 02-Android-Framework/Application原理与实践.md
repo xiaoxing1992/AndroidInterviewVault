@@ -85,14 +85,14 @@ onTerminate()                ← 真机上不保证调用，别用它做清理
 
 **Application vs Activity vs Service 的 Context 能力对比：**
 
-| 操作 | Application | Activity | Service |
-|------|-------------|----------|---------|
-| startActivity | 需要 NEW_TASK | 正常 | 需要 NEW_TASK |
-| 弹 Dialog | 不行（无 Window） | 正常 | 不行（无 Window） |
-| inflate Layout | 无主题 | 有主题 | 无主题 |
-| getResources | 正常 | 正常 | 正常 |
-| getSystemService | 正常 | 正常 | 正常 |
-| 生命周期 | 进程级 | 页面级 | 任务级 |
+| 操作               | Application  | Activity | Service      |
+| ---------------- | ------------ | -------- | ------------ |
+| startActivity    | 需要 NEW_TASK  | 正常       | 需要 NEW_TASK  |
+| 弹 Dialog         | 不行（无 Window） | 正常       | 不行（无 Window） |
+| inflate Layout   | 无主题          | 有主题      | 无主题          |
+| getResources     | 正常           | 正常       | 正常           |
+| getSystemService | 正常           | 正常       | 正常           |
+| 生命周期             | 进程级          | 页面级      | 任务级          |
 
 **多进程下的 Application：**
 

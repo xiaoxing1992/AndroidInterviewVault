@@ -67,12 +67,12 @@ system_server 启动
 
 常见服务名：
 
-| 服务名 | 实际服务 | 所在进程 |
-|--------|----------|----------|
+| 服务名        | 实际服务                                                     | 所在进程            |
+| ---------- | -------------------------------------------------------- | --------------- |
 | `activity` | ActivityManagerService / ActivityTaskManagerService 相关入口 | `system_server` |
-| `package` | PackageManagerService | `system_server` |
-| `window` | WindowManagerService | `system_server` |
-| `power` | PowerManagerService | `system_server` |
+| `package`  | PackageManagerService                                    | `system_server` |
+| `window`   | WindowManagerService                                     | `system_server` |
+| `power`    | PowerManagerService                                      | `system_server` |
 
 **为什么不能只有 system_server？**
 

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520">
+<title>触发方式与 doFrame 回调顺序</title>
+<rect x="0" y="0" width="1200" height="520" rx="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0"/>
+<text x="60" y="54" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="24" font-weight="500" fill="#2C2C2A" text-anchor="start">触发方式与 doFrame 回调顺序</text>
+<text x="60" y="82" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="400" fill="#5F5E5A" text-anchor="start">局部放大：第 0 步（两种触发）与第 2 步（Choreographer 回调队列）</text>
+<path d="M60 100 L1140 100" fill="none" stroke="#E5E5E0" stroke-width="1"/>
+<rect x="60" y="120" width="530" height="170" rx="10" fill="#E6F1FB" stroke="#185FA5" stroke-width="1"/>
+<text x="82" y="152" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="18" font-weight="500" fill="#042C53" text-anchor="start">invalidate()</text>
+<text x="82" y="184" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#2C2C2A" text-anchor="start">标记 PFLAG_DIRTY → 向上传递脏区域到 ViewRootImpl</text>
+<text x="82" y="210" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#2C2C2A" text-anchor="start">只触发 draw，不重新 measure / layout</text>
+<text x="82" y="236" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#5F5E5A" text-anchor="start">适用：内容变化、尺寸不变</text>
+<text x="82" y="266" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#5F5E5A" text-anchor="start">例：TextView.setText()</text>
+<rect x="610" y="120" width="530" height="170" rx="10" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1"/>
+<text x="632" y="152" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="18" font-weight="500" fill="#04342C" text-anchor="start">requestLayout()</text>
+<text x="632" y="184" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#2C2C2A" text-anchor="start">标记 PFLAG_FORCE_LAYOUT → 向上传递到 ViewRootImpl</text>
+<text x="632" y="210" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#2C2C2A" text-anchor="start">触发 measure + layout + draw</text>
+<text x="632" y="236" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#5F5E5A" text-anchor="start">适用：尺寸或位置变化</text>
+<text x="632" y="266" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#5F5E5A" text-anchor="start">例：修改 LayoutParams</text>
+<rect x="60" y="306" width="1080" height="40" rx="8" fill="#F1EFE8" stroke="#D3D1C7" stroke-width="1"/>
+<text x="80" y="332" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#2C2C2A" text-anchor="start">共同点：两者最终都汇入 ViewRootImpl.scheduleTraversals()，由同一个 VSYNC 合并调度（一帧内多次请求只绘制一次）</text>
+<text x="60" y="380" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="500" fill="#2C2C2A" text-anchor="start">Choreographer.doFrame() 回调顺序</text>
+<rect x="60" y="396" width="190" height="56" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="1"/>
+<text x="155" y="420" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="500" fill="#2C2C2A" text-anchor="middle">CALLBACK_INPUT</text>
+<text x="155" y="440" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#2C2C2A" text-anchor="middle">处理触摸事件</text>
+<path d="M252 424 L275.5 424.0" fill="none" stroke="#5F5E5A" stroke-width="1.5"/><polygon points="280.0,424.0 274.6,426.6 274.6,421.4" fill="#5F5E5A"/>
+<rect x="282" y="396" width="190" height="56" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="1"/>
+<text x="377" y="420" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="500" fill="#2C2C2A" text-anchor="middle">CALLBACK_ANIMATION</text>
+<text x="377" y="440" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#2C2C2A" text-anchor="middle">计算属性动画</text>
+<path d="M474 424 L497.5 424.0" fill="none" stroke="#5F5E5A" stroke-width="1.5"/><polygon points="502.0,424.0 496.6,426.6 496.6,421.4" fill="#5F5E5A"/>
+<rect x="504" y="396" width="190" height="56" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="1"/>
+<text x="599" y="420" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="500" fill="#2C2C2A" text-anchor="middle">INSETS_ANIMATION</text>
+<text x="599" y="440" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#2C2C2A" text-anchor="middle">窗口 / Insets 动画</text>
+<path d="M696 424 L719.5 424.0" fill="none" stroke="#5F5E5A" stroke-width="1.5"/><polygon points="724.0,424.0 718.6,426.6 718.6,421.4" fill="#5F5E5A"/>
+<rect x="726" y="396" width="190" height="56" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1"/>
+<text x="821" y="420" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="500" fill="#2C2C2A" text-anchor="middle">CALLBACK_TRAVERSAL</text>
+<text x="821" y="440" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#2C2C2A" text-anchor="middle">★ performTraversals</text>
+<path d="M918 424 L941.5 424.0" fill="none" stroke="#5F5E5A" stroke-width="1.5"/><polygon points="946.0,424.0 940.6,426.6 940.6,421.4" fill="#5F5E5A"/>
+<rect x="948" y="396" width="190" height="56" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="1"/>
+<text x="1043" y="420" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="500" fill="#2C2C2A" text-anchor="middle">CALLBACK_COMMIT</text>
+<text x="1043" y="440" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#2C2C2A" text-anchor="middle">提交帧数据</text>
+<text x="60" y="482" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#5F5E5A" text-anchor="start">Input 先于 Traversal：先处理触摸、更新 View 状态，再执行绘制，保证画面包含最新的触摸响应。</text>
+</svg>
